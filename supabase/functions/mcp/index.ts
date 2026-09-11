@@ -201,7 +201,7 @@ var add_favorite_default = defineTool5({
 });
 
 // src/lib/mcp/index.ts
-var projectRef = "vqcrcsmlxcmtjnpdtfhv";
+var projectRef = "cydwbmesmqitlcvcizyq";
 var mcp_default = defineMcp({
   name: "soni-tv",
   title: "SONI TV",
