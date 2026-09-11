@@ -1,0 +1,178 @@
+{
+  "version": 1,
+  "sdk_version": "0.26.1",
+  "path": "/functions/v1/mcp",
+  "auth": {
+    "type": "oauth",
+    "issuer": "https://vqcrcsmlxcmtjnpdtfhv.supabase.co/auth/v1",
+    "accepted_audiences": [
+      "authenticated"
+    ]
+  },
+  "mcp": {
+    "server": {
+      "name": "soni-tv",
+      "version": "0.1.0",
+      "title": "SONI TV"
+    },
+    "tools": [
+      {
+        "name": "search_videos",
+        "title": "Search videos",
+        "description": "Search SONI TV videos by title or description. Returns native videos and imported YouTube videos.",
+        "annotations": {
+          "readOnlyHint": true,
+          "idempotentHint": true,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "query": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Search text to match against video titles and descriptions."
+            },
+            "category": {
+              "type": "string",
+              "description": "Optional category filter, e.g. Movies, Music, Religion."
+            },
+            "limit": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 50,
+              "description": "Maximum results per source (default 10)."
+            }
+          },
+          "required": [
+            "query"
+          ],
+          "additionalProperties": false,
+          "$schema": "http://json-schema.org/draft-07/schema#"
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "list_live_channels",
+        "title": "List live channels",
+        "description": "List SONI TV live channels and their current status (live, scheduled, ended).",
+        "annotations": {
+          "readOnlyHint": true,
+          "idempotentHint": true,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "status": {
+              "type": "string",
+              "description": "Optional status filter, e.g. live or scheduled."
+            },
+            "limit": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 50,
+              "description": "Maximum channels to return (default 20)."
+            }
+          },
+          "additionalProperties": false,
+          "$schema": "http://json-schema.org/draft-07/schema#"
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "list_courses",
+        "title": "List Soninke courses",
+        "description": "List published Learn Soninke courses with price, level and language.",
+        "annotations": {
+          "readOnlyHint": true,
+          "idempotentHint": true,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "only_free": {
+              "type": "boolean",
+              "description": "When true, return only free courses."
+            },
+            "limit": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 50,
+              "description": "Maximum courses to return (default 20)."
+            }
+          },
+          "additionalProperties": false,
+          "$schema": "http://json-schema.org/draft-07/schema#"
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "list_my_favorites",
+        "title": "List my favorites",
+        "description": "List the videos the signed-in SONI TV user has saved to favorites.",
+        "annotations": {
+          "readOnlyHint": true,
+          "idempotentHint": true,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "limit": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "description": "Maximum favorites to return (default 25)."
+            }
+          },
+          "additionalProperties": false,
+          "$schema": "http://json-schema.org/draft-07/schema#"
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "add_favorite",
+        "title": "Add a favorite",
+        "description": "Save a video to the signed-in SONI TV user's favorites.",
+        "annotations": {
+          "readOnlyHint": false,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "video_id": {
+              "type": "string",
+              "minLength": 1,
+              "description": "The video id (native video id or YouTube id)."
+            },
+            "video_title": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Title of the video to display in favorites."
+            },
+            "video_thumbnail": {
+              "type": "string",
+              "description": "Optional thumbnail URL."
+            },
+            "video_duration": {
+              "type": "string",
+              "description": "Optional duration label, e.g. 12:04."
+            }
+          },
+          "required": [
+            "video_id",
+            "video_title"
+          ],
+          "additionalProperties": false,
+          "$schema": "http://json-schema.org/draft-07/schema#"
+        },
+        "outputSchema": null
+      }
+    ]
+  }
+}
