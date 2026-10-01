@@ -5,7 +5,7 @@ import { useAdmin } from '@/hooks/useAdmin';
 import {
   LayoutDashboard, Film, Radio, FolderTree, Users,
   MessageSquare, CreditCard, BarChart3, Settings, Bell,
-  Menu, X, LogOut, ChevronDown, Shield, Tv, BookOpen, Globe, GraduationCap, Megaphone, Youtube, Clapperboard, Heart, Music, Link2
+  Menu, X, LogOut, ChevronDown, Shield, Tv, BookOpen, Globe, GraduationCap, Megaphone, Youtube, Heart, Music, Link2
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
@@ -35,7 +35,6 @@ const navItems = [
   { icon: Youtube, label: 'YouTube Discovery', path: '/admin/youtube', roles: ['super_admin', 'content_admin'] },
   { icon: Link2, label: 'Websites', path: '/admin/websites', roles: ['super_admin', 'content_admin'] },
   { icon: Music, label: 'Music', path: '/admin/music', roles: ['super_admin', 'content_admin'] },
-  { icon: Clapperboard, label: 'Shorts', path: '/admin/shorts', roles: ['super_admin', 'content_admin'] },
   { icon: Heart, label: 'Donations', path: '/admin/donations', roles: ['super_admin', 'finance_admin'] },
 ];
 
