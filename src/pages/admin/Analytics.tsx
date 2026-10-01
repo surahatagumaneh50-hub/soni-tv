@@ -52,13 +52,11 @@ const Analytics = () => {
         { count: userCount },
         { count: videoCount },
         { count: youtubeVideoCount },
-        { count: shortsCount },
         { count: communityVideoCount }
       ] = await Promise.all([
         supabase.from('profiles').select('*', { count: 'exact', head: true }),
         supabase.from('videos').select('*', { count: 'exact', head: true }),
         supabase.from('youtube_videos').select('*', { count: 'exact', head: true }).eq('status', 'approved'),
-        supabase.from('shorts').select('*', { count: 'exact', head: true }),
         supabase.from('community_videos').select('*', { count: 'exact', head: true }).eq('status', 'approved')
       ]);
 
@@ -66,19 +64,16 @@ const Analytics = () => {
       const [
         { data: videoViews },
         { data: youtubeViews },
-        { data: shortsViews },
         { data: communityViews }
       ] = await Promise.all([
         supabase.from('videos').select('view_count'),
         supabase.from('youtube_videos').select('view_count').eq('status', 'approved'),
-        supabase.from('shorts').select('view_count'),
         supabase.from('community_videos').select('view_count').eq('status', 'approved')
       ]);
 
       const totalViews = [
         ...(videoViews || []),
         ...(youtubeViews || []),
-        ...(shortsViews || []),
         ...(communityViews || [])
       ].reduce((sum, item) => sum + (item.view_count || 0), 0);
 
@@ -91,7 +86,7 @@ const Analytics = () => {
 
       setStats({
         totalUsers: userCount || 0,
-        totalVideos: (videoCount || 0) + (youtubeVideoCount || 0) + (shortsCount || 0) + (communityVideoCount || 0),
+        totalVideos: (videoCount || 0) + (youtubeVideoCount || 0) + (communityVideoCount || 0),
         totalViews,
         totalWatchTime: Math.floor(totalWatchTime / 3600) // Convert to hours
       });
@@ -100,19 +95,16 @@ const Analytics = () => {
       const [
         { data: topVideos },
         { data: topYoutubeVideos },
-        { data: topShorts },
         { data: topCommunityVideos }
       ] = await Promise.all([
         supabase.from('videos').select('title, view_count, category').order('view_count', { ascending: false }).limit(10),
         supabase.from('youtube_videos').select('title, view_count, category').eq('status', 'approved').order('view_count', { ascending: false }).limit(10),
-        supabase.from('shorts').select('title, view_count, category').order('view_count', { ascending: false }).limit(10),
         supabase.from('community_videos').select('title, view_count, category').eq('status', 'approved').order('view_count', { ascending: false }).limit(10)
       ]);
 
       const allContent: TopContent[] = [
         ...(topVideos || []).map(v => ({ ...v, type: 'video', views: v.view_count || 0 })),
         ...(topYoutubeVideos || []).map(v => ({ ...v, type: 'youtube', views: v.view_count || 0 })),
-        ...(topShorts || []).map(v => ({ ...v, type: 'shorts', views: v.view_count || 0 })),
         ...(topCommunityVideos || []).map(v => ({ ...v, type: 'community', views: v.view_count || 0 }))
       ].sort((a, b) => b.views - a.views).slice(0, 5);
 
