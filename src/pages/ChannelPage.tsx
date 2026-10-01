@@ -24,7 +24,6 @@ const ChannelPage = () => {
 
   const [channel, setChannel] = useState<UserChannel | null>(null);
   const [videos, setVideos] = useState<ContentItem[]>([]);
-  const [shorts, setShorts] = useState<ContentItem[]>([]);
   const [following, setFollowing] = useState(false);
   const [loading, setLoading] = useState(true);
 
@@ -36,15 +35,13 @@ const ChannelPage = () => {
     const channelData = ch as UserChannel;
     setChannel(channelData);
 
-    const [{ data: v }, { data: s }, followRes] = await Promise.all([
+    const [{ data: v }, followRes] = await Promise.all([
       supabase.from('videos').select('id, title, thumbnail_url').eq('channel_id', channelData.id).order('created_at', { ascending: false }),
-      supabase.from('shorts').select('id, title, thumbnail_url').eq('channel_id', channelData.id).order('created_at', { ascending: false }),
       user
         ? supabase.from('channel_followers').select('id').eq('channel_id', channelData.id).eq('user_id', user.id).maybeSingle()
         : Promise.resolve({ data: null } as { data: null }),
     ]);
     setVideos((v as ContentItem[]) || []);
-    setShorts((s as ContentItem[]) || []);
     setFollowing(!!followRes?.data);
     setLoading(false);
   }, [handle, user]);
@@ -123,7 +120,6 @@ const ChannelPage = () => {
           <Tabs defaultValue="videos">
             <TabsList>
               <TabsTrigger value="videos">Videos ({videos.length})</TabsTrigger>
-              <TabsTrigger value="shorts">Shorts ({shorts.length})</TabsTrigger>
             </TabsList>
 
             <TabsContent value="videos">
@@ -143,22 +139,6 @@ const ChannelPage = () => {
               )}
             </TabsContent>
 
-            <TabsContent value="shorts">
-              {shorts.length === 0 ? (
-                <p className="text-muted-foreground text-sm py-6">No shorts yet.</p>
-              ) : (
-                <div className="grid grid-cols-3 md:grid-cols-5 gap-3">
-                  {shorts.map((s) => (
-                    <Card key={s.id} variant="elevated" className="overflow-hidden cursor-pointer" onClick={() => navigate('/shorts')}>
-                      <div className="aspect-[9/16] bg-muted flex items-center justify-center">
-                        {s.thumbnail_url ? <img src={s.thumbnail_url} alt={s.title} className="w-full h-full object-cover" loading="lazy" /> : <Play className="w-5 h-5 text-muted-foreground" />}
-                      </div>
-                      <p className="p-2 text-xs text-foreground line-clamp-2">{s.title}</p>
-                    </Card>
-                  ))}
-                </div>
-              )}
-            </TabsContent>
           </Tabs>
         </div>
       </main>

@@ -1,4 +1,4 @@
-import { Home, Film, Radio, GraduationCap, Users, MoreHorizontal, BookOpen, Music, Settings, Clapperboard } from "lucide-react";
+import { Home, Film, Radio, GraduationCap, Users, MoreHorizontal, BookOpen, Music, Settings } from "lucide-react";
 import { useMusicSettings } from "@/hooks/useMusicSettings";
 import { cn } from "@/lib/utils";
 import { useLocation, useNavigate } from "react-router-dom";
@@ -7,7 +7,6 @@ import { AdBanner } from "@/components/AdBanner";
 
 const navItems = [
   { id: "home", label: "Home", icon: Home, path: "/" },
-  { id: "shorts", label: "Shorts", icon: Clapperboard, path: "/shorts" },
   { id: "live", label: "Live", icon: Radio, path: "/live" },
   { id: "music", label: "Music", icon: Music, path: "/music" },
   { id: "community", label: "Community", icon: Users, path: "/community" },

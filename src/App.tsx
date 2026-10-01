@@ -42,7 +42,6 @@ import TermsOfServicePage from "./pages/TermsOfServicePage";
 import PrivacyPolicyPage from "./pages/PrivacyPolicyPage";
 import NotFound from "./pages/NotFound";
 import OAuthConsent from "./pages/OAuthConsent";
-import ShortsPage from "./pages/ShortsPage";
 import AdminDashboard from "./pages/admin/AdminDashboard";
 import ContentManagement from "./pages/admin/ContentManagement";
 import ReligionManagement from "./pages/admin/ReligionManagement";
@@ -60,7 +59,6 @@ import Notifications from "./pages/admin/Notifications";
 import AppSettings from "./pages/admin/AppSettings";
 import AdBannerManagement from "./pages/admin/AdBannerManagement";
 import YouTubeManagement from "./pages/admin/YouTubeManagement";
-import ShortsManagement from "./pages/admin/ShortsManagement";
 import DonationManagement from "./pages/admin/DonationManagement";
 import MusicSettings from "./pages/admin/MusicSettings";
 import WebsiteManagement from "./pages/admin/WebsiteManagement";
@@ -103,7 +101,6 @@ const App = () => (
               <Route path="/" element={<Index />} />
               <Route path="/auth" element={<AuthPage />} />
               <Route path="/.lovable/oauth/consent" element={<OAuthConsent />} />
-              <Route path="/shorts" element={<ShortsPage />} />
               <Route path="/search" element={<SearchPage />} />
               <Route path="/watch/:id" element={<WatchPage />} />
               <Route path="/live/:id" element={<LiveWatchPage />} />
@@ -153,7 +150,6 @@ const App = () => (
               <Route path="/admin/ad-banner" element={<AdminRoute><AdBannerManagement /></AdminRoute>} />
               <Route path="/admin/community" element={<AdminRoute><CommunityManagement /></AdminRoute>} />
               <Route path="/admin/youtube" element={<AdminRoute><YouTubeManagement /></AdminRoute>} />
-              <Route path="/admin/shorts" element={<AdminRoute><ShortsManagement /></AdminRoute>} />
               <Route path="/admin/websites" element={<AdminRoute><WebsiteManagement /></AdminRoute>} />
               <Route path="/admin/music" element={<AdminRoute><MusicSettings /></AdminRoute>} />
               <Route path="/admin/donations" element={<AdminRoute><DonationManagement /></AdminRoute>} />

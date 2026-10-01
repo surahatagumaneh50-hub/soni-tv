@@ -320,22 +320,6 @@ const YouTubeManagement = () => {
     setBulkLoading(false);
   };
 
-  const addToShorts = async (video: YouTubeVideo) => {
-    const { error } = await supabase.from('shorts').insert({
-      title: video.title,
-      description: video.description,
-      video_url: `https://www.youtube.com/watch?v=${video.youtube_video_id}`,
-      thumbnail_url: video.thumbnail_url,
-      category: video.category?.toLowerCase() || 'general',
-      creator_name: video.channel_name,
-      is_visible: true,
-    });
-    if (error) {
-      toast.error(error.message);
-    } else {
-      toast.success('Added to Shorts!');
-    }
-  };
 
   const addToContent = async (video: YouTubeVideo) => {
     const { error } = await supabase.from('videos').insert({
@@ -354,27 +338,6 @@ const YouTubeManagement = () => {
     }
   };
 
-  const bulkAddToShorts = async () => {
-    if (selectedVideos.size === 0) return;
-    setBulkLoading(true);
-    const selected = filteredVideos.filter(v => selectedVideos.has(v.id));
-    let count = 0;
-    for (const video of selected) {
-      const { error } = await supabase.from('shorts').insert({
-        title: video.title,
-        description: video.description,
-        video_url: `https://www.youtube.com/watch?v=${video.youtube_video_id}`,
-        thumbnail_url: video.thumbnail_url,
-        category: video.category?.toLowerCase() || 'general',
-        creator_name: video.channel_name,
-        is_visible: true,
-      });
-      if (!error) count++;
-    }
-    toast.success(`${count} video(s) added to Shorts`);
-    setSelectedVideos(new Set());
-    setBulkLoading(false);
-  };
 
   const bulkAddToContent = async () => {
     if (selectedVideos.size === 0) return;
@@ -488,18 +451,6 @@ const YouTubeManagement = () => {
                           Reject
                         </Button>
                       )}
-                      <Button size="sm" variant="secondary" onClick={bulkAddToShorts} disabled={bulkLoading} className="bg-accent/20 hover:bg-accent/30 font-semibold">
-                        {bulkLoading ? <Loader2 className="w-3 h-3 mr-1 animate-spin" /> : <Film className="w-3 h-3 mr-1" />}
-                        Add to Shorts ({selectedVideos.size})
-                      </Button>
-                      <Button size="sm" variant="secondary" onClick={bulkAddToContent} disabled={bulkLoading}>
-                        <VideoIcon className="w-3 h-3 mr-1" />
-                        Add to Content ({selectedVideos.size})
-                      </Button>
-                      <Button size="sm" variant="destructive" onClick={bulkDelete} disabled={bulkLoading}>
-                        <Trash2 className="w-3 h-3 mr-1" />
-                        Delete
-                      </Button>
                     </div>
                   </div>
                 </Card>
@@ -565,9 +516,6 @@ const YouTubeManagement = () => {
                         {video.status === 'approved' && (
                           <Button size="sm" variant="outline" onClick={() => updateVideoStatus(video.id, 'pending')}>Unpublish</Button>
                         )}
-                        <Button size="sm" variant="secondary" onClick={() => addToShorts(video)} title="Add to Shorts">
-                          <Film className="w-3 h-3 mr-1" /> Shorts
-                        </Button>
                         <Button size="sm" variant="secondary" onClick={() => addToContent(video)} title="Add to Content">
                           <VideoIcon className="w-3 h-3 mr-1" /> Content
                         </Button>
