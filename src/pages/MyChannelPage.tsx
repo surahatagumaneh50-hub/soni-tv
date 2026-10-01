@@ -30,7 +30,6 @@ const MyChannelPage = () => {
   const [saving, setSaving] = useState(false);
 
   const [videos, setVideos] = useState<ContentItem[]>([]);
-  const [shorts, setShorts] = useState<ContentItem[]>([]);
 
   useEffect(() => {
     if (channel) {
@@ -46,12 +45,9 @@ const MyChannelPage = () => {
 
   const fetchContent = useCallback(async () => {
     if (!channel) return;
-    const [{ data: v }, { data: s }] = await Promise.all([
-      supabase.from('videos').select('id, title, thumbnail_url').eq('channel_id', channel.id).order('created_at', { ascending: false }),
-      supabase.from('shorts').select('id, title, thumbnail_url').eq('channel_id', channel.id).order('created_at', { ascending: false }),
-    ]);
+    const { data: v } = await supabase
+      .from('videos').select('id, title, thumbnail_url').eq('channel_id', channel.id).order('created_at', { ascending: false });
     setVideos((v as ContentItem[]) || []);
-    setShorts((s as ContentItem[]) || []);
   }, [channel]);
 
   useEffect(() => { fetchContent(); }, [fetchContent]);
@@ -84,7 +80,7 @@ const MyChannelPage = () => {
   };
 
 
-  const removeItem = async (table: 'videos' | 'shorts', id: string) => {
+  const removeItem = async (table: 'videos', id: string) => {
     const { error } = await supabase.from(table).delete().eq('id', id);
     if (error) { toast.error('Could not delete'); return; }
     toast.success('Deleted');
@@ -167,7 +163,6 @@ const MyChannelPage = () => {
           <Tabs defaultValue="videos">
             <TabsList>
               <TabsTrigger value="videos"><Tv className="w-4 h-4 mr-2" />Videos</TabsTrigger>
-              <TabsTrigger value="shorts"><Clapperboard className="w-4 h-4 mr-2" />Shorts</TabsTrigger>
             </TabsList>
 
             <TabsContent value="videos" className="space-y-4">
@@ -183,18 +178,6 @@ const MyChannelPage = () => {
               ))}
             </TabsContent>
 
-            <TabsContent value="shorts" className="space-y-4">
-              <UploadStudio kind="short" channelId={channel.id} channelName={channel.name} userId={user.id} onPublished={fetchContent} />
-              {shorts.map((item) => (
-                <Card key={item.id} variant="elevated" className="p-3 flex items-center gap-3">
-                  {item.thumbnail_url && <img src={item.thumbnail_url} alt={item.title} className="w-12 h-16 rounded object-cover" />}
-                  <span className="flex-1 text-foreground text-sm">{item.title}</span>
-                  <Button size="sm" variant="ghost" className="text-destructive" onClick={() => removeItem('shorts', item.id)}>
-                    <Trash2 className="w-4 h-4" />
-                  </Button>
-                </Card>
-              ))}
-            </TabsContent>
 
           </Tabs>
         )}
