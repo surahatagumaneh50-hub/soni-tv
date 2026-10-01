@@ -12,24 +12,20 @@ import { UploadCloud, X, Film, Image as ImageIcon } from 'lucide-react';
 
 const TEN_YEARS = 60 * 60 * 24 * 365 * 10;
 
-type Kind = 'video' | 'short';
-
 interface Props {
-  kind: Kind;
   channelId: string;
   channelName: string;
   userId: string;
   onPublished: () => void;
 }
 
-export const UploadStudio = ({ kind, channelId, channelName, userId, onPublished }: Props) => {
-  const isShort = kind === 'short';
+export const UploadStudio = ({ channelId, channelName, userId, onPublished }: Props) => {
   const videoInput = useRef<HTMLInputElement>(null);
   const thumbInput = useRef<HTMLInputElement>(null);
 
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
-  const [category, setCategory] = useState(isShort ? 'Shorts' : 'Community');
+  const [category, setCategory] = useState('Community');
   const [tags, setTags] = useState<string[]>([]);
   const [tagDraft, setTagDraft] = useState('');
   const [videoFile, setVideoFile] = useState<File | null>(null);
@@ -79,25 +75,12 @@ export const UploadStudio = ({ kind, channelId, channelName, userId, onPublished
     setBusy(true);
     try {
       setProgress(20);
-      const videoUrl = await uploadFile(videoFile, isShort ? 'shorts' : 'videos');
+      const videoUrl = await uploadFile(videoFile, 'videos');
       setProgress(65);
       const thumbUrl = thumbFile ? await uploadFile(thumbFile, 'thumbnails') : null;
       setProgress(85);
 
-      const { error } = isShort
-        ? await supabase.from('shorts').insert([{
-            title: title.trim(),
-            description: description.trim() || null,
-            video_url: videoUrl,
-            thumbnail_url: thumbUrl,
-            category,
-            tags,
-            channel_id: channelId,
-            created_by: userId,
-            creator_name: channelName,
-            is_visible: true,
-          }])
-        : await supabase.from('videos').insert([{
+      const { error } = await supabase.from('videos').insert([{
             title: title.trim(),
             description: description.trim() || null,
             video_url: videoUrl,
@@ -111,7 +94,7 @@ export const UploadStudio = ({ kind, channelId, channelName, userId, onPublished
           }]);
       if (error) throw error;
       setProgress(100);
-      toast.success(isShort ? 'Short published' : 'Video published');
+      toast.success('Video published');
       reset();
       onPublished();
     } catch (e) {
@@ -126,12 +109,12 @@ export const UploadStudio = ({ kind, channelId, channelName, userId, onPublished
     <Card variant="elevated" className="p-4 space-y-4">
       <h3 className="font-semibold text-foreground flex items-center gap-2">
         <UploadCloud className="w-4 h-4 text-primary" />
-        {isShort ? 'Upload a short' : 'Upload a video'}
+        Upload a video
       </h3>
 
       <div className="grid gap-4 sm:grid-cols-2">
         <div className="space-y-2">
-          <Label>{isShort ? 'Vertical video file' : 'Video file'}</Label>
+          <Label>Video file</Label>
           <label className="flex flex-col items-center justify-center gap-2 border-2 border-dashed border-border rounded-lg p-6 cursor-pointer hover:border-primary transition-colors text-center">
             <Film className="w-6 h-6 text-muted-foreground" />
             <span className="text-sm text-muted-foreground break-all">
@@ -170,25 +153,25 @@ export const UploadStudio = ({ kind, channelId, channelName, userId, onPublished
       </div>
 
       <div className="space-y-2">
-        <Label htmlFor={`${kind}-title`}>Title</Label>
-        <Input id={`${kind}-title`} maxLength={120} value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Give it a clear title" />
+        <Label htmlFor="us-title">Title</Label>
+        <Input id="us-title" maxLength={120} value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Give it a clear title" />
       </div>
 
       <div className="space-y-2">
-        <Label htmlFor={`${kind}-desc`}>Description</Label>
-        <Textarea id={`${kind}-desc`} rows={3} maxLength={2000} value={description} onChange={(e) => setDescription(e.target.value)} placeholder="Tell viewers about this upload" />
+        <Label htmlFor="us-desc">Description</Label>
+        <Textarea id="us-desc" rows={3} maxLength={2000} value={description} onChange={(e) => setDescription(e.target.value)} placeholder="Tell viewers about this upload" />
       </div>
 
       <div className="space-y-2">
-        <Label htmlFor={`${kind}-cat`}>Category</Label>
-        <Input id={`${kind}-cat`} value={category} onChange={(e) => setCategory(e.target.value)} />
+        <Label htmlFor="us-cat">Category</Label>
+        <Input id="us-cat" value={category} onChange={(e) => setCategory(e.target.value)} />
       </div>
 
       <div className="space-y-2">
-        <Label htmlFor={`${kind}-tags`}>Tags</Label>
+        <Label htmlFor="us-tags">Tags</Label>
         <div className="flex gap-2">
           <Input
-            id={`${kind}-tags`}
+            id="us-tags"
             value={tagDraft}
             placeholder="Add a tag and press Enter"
             onChange={(e) => setTagDraft(e.target.value)}

@@ -338,27 +338,6 @@ const YouTubeManagement = () => {
     }
   };
 
-  const bulkAddToShorts = async () => {
-    if (selectedVideos.size === 0) return;
-    setBulkLoading(true);
-    const selected = filteredVideos.filter(v => selectedVideos.has(v.id));
-    let count = 0;
-    for (const video of selected) {
-      const { error } = await supabase.from('shorts').insert({
-        title: video.title,
-        description: video.description,
-        video_url: `https://www.youtube.com/watch?v=${video.youtube_video_id}`,
-        thumbnail_url: video.thumbnail_url,
-        category: video.category?.toLowerCase() || 'general',
-        creator_name: video.channel_name,
-        is_visible: true,
-      });
-      if (!error) count++;
-    }
-    toast.success(`${count} video(s) added to Shorts`);
-    setSelectedVideos(new Set());
-    setBulkLoading(false);
-  };
 
   const bulkAddToContent = async () => {
     if (selectedVideos.size === 0) return;
