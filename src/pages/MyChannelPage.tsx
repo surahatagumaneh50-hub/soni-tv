@@ -166,7 +166,7 @@ const MyChannelPage = () => {
             </TabsList>
 
             <TabsContent value="videos" className="space-y-4">
-              <UploadStudio kind="video" channelId={channel.id} channelName={channel.name} userId={user.id} onPublished={fetchContent} />
+              <UploadStudio channelId={channel.id} channelName={channel.name} userId={user.id} onPublished={fetchContent} />
               {videos.map((item) => (
                 <Card key={item.id} variant="elevated" className="p-3 flex items-center gap-3">
                   {item.thumbnail_url && <img src={item.thumbnail_url} alt={item.title} className="w-20 h-12 rounded object-cover" />}

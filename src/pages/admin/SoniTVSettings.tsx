@@ -25,7 +25,8 @@ const defaultSoniTV: SoniTVData = {
 };
 
 // Helper to extract YouTube video ID
-const getYouTubeId = (url: string): string | null => {
+const getYouTubeId = (url?: string | null): string | null => {
+  if (!url) return null;
   const regExp = /^.*(youtu.be\/|v\/|u\/\w\/|embed\/|watch\?v=|&v=|live\/)([^#&?]*).*/;
   const match = url.match(regExp);
   return match && match[2].length === 11 ? match[2] : null;
@@ -48,7 +49,7 @@ const SoniTVSettings = () => {
       .single();
 
     if (data?.value) {
-      setSoniTV(data.value as unknown as SoniTVData);
+      setSoniTV({ ...defaultSoniTV, ...(data.value as unknown as Partial<SoniTVData>) });
     }
     setLoading(false);
   };
