@@ -1551,6 +1551,185 @@ export type Database = {
         }
         Relationships: []
       }
+      tv_ads: {
+        Row: {
+          ad_type: string
+          created_at: string
+          enabled: boolean
+          end_date: string | null
+          id: string
+          image_url: string
+          position: string
+          start_date: string | null
+          target_url: string
+          title: string
+          updated_at: string
+          video_url: string
+        }
+        Insert: {
+          ad_type?: string
+          created_at?: string
+          enabled?: boolean
+          end_date?: string | null
+          id?: string
+          image_url?: string
+          position?: string
+          start_date?: string | null
+          target_url?: string
+          title: string
+          updated_at?: string
+          video_url?: string
+        }
+        Update: {
+          ad_type?: string
+          created_at?: string
+          enabled?: boolean
+          end_date?: string | null
+          id?: string
+          image_url?: string
+          position?: string
+          start_date?: string | null
+          target_url?: string
+          title?: string
+          updated_at?: string
+          video_url?: string
+        }
+        Relationships: []
+      }
+      tv_live_settings: {
+        Row: {
+          cf_account_id: string
+          cf_live_input_id: string
+          cf_playback_url: string
+          description: string
+          enabled: boolean
+          id: number
+          status: string
+          stream_url: string
+          thumbnail_url: string
+          title: string
+          updated_at: string
+          updated_by: string | null
+        }
+        Insert: {
+          cf_account_id?: string
+          cf_live_input_id?: string
+          cf_playback_url?: string
+          description?: string
+          enabled?: boolean
+          id?: number
+          status?: string
+          stream_url?: string
+          thumbnail_url?: string
+          title?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          cf_account_id?: string
+          cf_live_input_id?: string
+          cf_playback_url?: string
+          description?: string
+          enabled?: boolean
+          id?: number
+          status?: string
+          stream_url?: string
+          thumbnail_url?: string
+          title?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: []
+      }
+      tv_programs: {
+        Row: {
+          category: string
+          created_at: string
+          created_by: string | null
+          description: string
+          duration_minutes: number
+          id: string
+          is_featured: boolean
+          language: string
+          sort_order: number
+          status: string
+          thumbnail_url: string
+          title: string
+          updated_at: string
+          video_url: string
+        }
+        Insert: {
+          category?: string
+          created_at?: string
+          created_by?: string | null
+          description?: string
+          duration_minutes?: number
+          id?: string
+          is_featured?: boolean
+          language?: string
+          sort_order?: number
+          status?: string
+          thumbnail_url?: string
+          title: string
+          updated_at?: string
+          video_url?: string
+        }
+        Update: {
+          category?: string
+          created_at?: string
+          created_by?: string | null
+          description?: string
+          duration_minutes?: number
+          id?: string
+          is_featured?: boolean
+          language?: string
+          sort_order?: number
+          status?: string
+          thumbnail_url?: string
+          title?: string
+          updated_at?: string
+          video_url?: string
+        }
+        Relationships: []
+      }
+      tv_schedule: {
+        Row: {
+          air_date: string
+          created_at: string
+          end_time: string
+          id: string
+          program_id: string
+          repeat: string
+          start_time: string
+        }
+        Insert: {
+          air_date: string
+          created_at?: string
+          end_time: string
+          id?: string
+          program_id: string
+          repeat?: string
+          start_time: string
+        }
+        Update: {
+          air_date?: string
+          created_at?: string
+          end_time?: string
+          id?: string
+          program_id?: string
+          repeat?: string
+          start_time?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "tv_schedule_program_id_fkey"
+            columns: ["program_id"]
+            isOneToOne: false
+            referencedRelation: "tv_programs"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       user_blocks: {
         Row: {
           blocked_id: string
@@ -2167,6 +2346,7 @@ export type Database = {
           username: string
         }[]
       }
+      tv_can: { Args: { _area: string; _uid: string }; Returns: boolean }
       username_available: { Args: { _username: string }; Returns: boolean }
     }
     Enums: {
@@ -2184,6 +2364,7 @@ export type Database = {
         | "moderator"
         | "finance_admin"
         | "user"
+        | "editor"
       content_status: "pending" | "approved" | "rejected" | "expired"
     }
     CompositeTypes: {
@@ -2327,6 +2508,7 @@ export const Constants = {
         "moderator",
         "finance_admin",
         "user",
+        "editor",
       ],
       content_status: ["pending", "approved", "rejected", "expired"],
     },
