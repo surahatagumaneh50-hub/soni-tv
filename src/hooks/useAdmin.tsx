@@ -2,7 +2,7 @@ import { createContext, useContext, useEffect, useState, ReactNode } from 'react
 import { useAuth } from './useAuth';
 import { supabase } from '@/integrations/supabase/client';
 
-type AppRole = 'super_admin' | 'content_admin' | 'moderator' | 'finance_admin' | 'user';
+type AppRole = 'super_admin' | 'content_admin' | 'moderator' | 'finance_admin' | 'editor' | 'user';
 
 interface AdminContextType {
   isAdmin: boolean;
@@ -55,7 +55,7 @@ export const AdminProvider = ({ children }: { children: ReactNode }) => {
   const checkRole = (role: AppRole) => roles.includes(role);
 
   const isAdmin = roles.some(r => 
-    ['super_admin', 'content_admin', 'moderator', 'finance_admin'].includes(r)
+    ['super_admin', 'content_admin', 'moderator', 'finance_admin', 'editor'].includes(r)
   );
 
   return (
