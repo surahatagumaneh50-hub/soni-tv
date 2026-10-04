@@ -48,6 +48,11 @@ const LivePage = () => {
           <p className="text-sm text-muted-foreground">Watch live Soninke channels</p>
         </div>
 
+        <button onClick={() => navigate('/soni-live/watch')} className="w-full mb-6 rounded-2xl border border-border bg-gradient-to-r from-primary/30 to-accent/30 p-5 text-left">
+          <p className="text-xl font-black text-foreground">SONI TV <span className="text-accent">LIVE</span></p>
+          <p className="text-sm text-muted-foreground">Watch the SONI TV live channel, programs and schedule</p>
+        </button>
+
         {loading ? (
           <div className="flex items-center justify-center py-20">
             <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary" />

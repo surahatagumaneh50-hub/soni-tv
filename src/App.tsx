@@ -17,6 +17,12 @@ import WatchPage from "./pages/WatchPage";
 import LiveWatchPage from "./pages/LiveWatchPage";
 import MoviesPage from "./pages/MoviesPage";
 import LivePage from "./pages/LivePage";
+import SoniHomePage from "./pages/soni/SoniHomePage";
+import SoniWatchPage from "./pages/soni/SoniWatchPage";
+import SoniProgramsPage from "./pages/soni/SoniProgramsPage";
+import SoniSchedulePage from "./pages/soni/SoniSchedulePage";
+import SoniAboutPage from "./pages/soni/SoniAboutPage";
+import SoniLiveAdmin from "./pages/admin/SoniLiveAdmin";
 import MusicPage from "./pages/MusicPage";
 import ProfilePage from "./pages/ProfilePage";
 import WatchHistoryPage from "./pages/WatchHistoryPage";
@@ -110,6 +116,11 @@ const App = () => (
               <Route path="/soni-tv" element={<SoniTVPage />} />
               <Route path="/movies" element={<MoviesPage />} />
               <Route path="/live" element={<LivePage />} />
+              <Route path="/soni-live" element={<SoniHomePage />} />
+              <Route path="/soni-live/watch" element={<SoniWatchPage />} />
+              <Route path="/soni-live/programs" element={<SoniProgramsPage />} />
+              <Route path="/soni-live/schedule" element={<SoniSchedulePage />} />
+              <Route path="/soni-live/about" element={<SoniAboutPage />} />
               <Route path="/music" element={<MusicPage />} />
               <Route path="/religion" element={<ReligionPage />} />
               <Route path="/community" element={<CommunityPage />} />
@@ -137,6 +148,7 @@ const App = () => (
               <Route path="/admin/content" element={<AdminRoute><ContentManagement /></AdminRoute>} />
               <Route path="/admin/religion" element={<AdminRoute><ReligionManagement /></AdminRoute>} />
               <Route path="/admin/live" element={<AdminRoute><LiveTVManagement /></AdminRoute>} />
+              <Route path="/admin/soni-live" element={<AdminRoute><SoniLiveAdmin /></AdminRoute>} />
               <Route path="/admin/soni-tv" element={<AdminRoute><SoniTVSettings /></AdminRoute>} />
               <Route path="/admin/learn-soninke" element={<AdminRoute><LearnSoninkeSettings /></AdminRoute>} />
               <Route path="/admin/courses" element={<AdminRoute><CoursesManagement /></AdminRoute>} />

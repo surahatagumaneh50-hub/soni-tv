@@ -24,6 +24,7 @@ const navItems = [
   { icon: GraduationCap, label: 'Learn Soninke', path: '/admin/learn-soninke', roles: ['super_admin', 'content_admin'] },
   { icon: GraduationCap, label: 'Courses', path: '/admin/courses', roles: ['super_admin', 'content_admin'] },
   { icon: Radio, label: 'Live TV', path: '/admin/live', roles: ['super_admin', 'content_admin'] },
+  { icon: Tv, label: 'SONI TV LIVE', path: '/admin/soni-live', roles: ['super_admin', 'content_admin', 'editor'] },
   { icon: FolderTree, label: 'Categories', path: '/admin/categories', roles: ['super_admin', 'content_admin'] },
   { icon: Users, label: 'Users', path: '/admin/users', roles: ['super_admin'] },
   { icon: MessageSquare, label: 'Comments', path: '/admin/comments', roles: ['super_admin', 'content_admin', 'moderator'] },
