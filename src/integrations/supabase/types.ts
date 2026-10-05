@@ -1237,6 +1237,33 @@ export type Database = {
         }
         Relationships: []
       }
+      push_subscriptions: {
+        Row: {
+          auth: string
+          created_at: string
+          endpoint: string
+          id: string
+          p256dh: string
+          user_id: string | null
+        }
+        Insert: {
+          auth: string
+          created_at?: string
+          endpoint: string
+          id?: string
+          p256dh: string
+          user_id?: string | null
+        }
+        Update: {
+          auth?: string
+          created_at?: string
+          endpoint?: string
+          id?: string
+          p256dh?: string
+          user_id?: string | null
+        }
+        Relationships: []
+      }
       religion_banners: {
         Row: {
           alt_text: string
@@ -1604,6 +1631,8 @@ export type Database = {
           description: string
           enabled: boolean
           id: number
+          mode: string
+          playlist_started_at: string
           status: string
           stream_url: string
           thumbnail_url: string
@@ -1618,6 +1647,8 @@ export type Database = {
           description?: string
           enabled?: boolean
           id?: number
+          mode?: string
+          playlist_started_at?: string
           status?: string
           stream_url?: string
           thumbnail_url?: string
@@ -1632,12 +1663,47 @@ export type Database = {
           description?: string
           enabled?: boolean
           id?: number
+          mode?: string
+          playlist_started_at?: string
           status?: string
           stream_url?: string
           thumbnail_url?: string
           title?: string
           updated_at?: string
           updated_by?: string | null
+        }
+        Relationships: []
+      }
+      tv_playlist: {
+        Row: {
+          created_at: string
+          duration_seconds: number
+          enabled: boolean
+          id: string
+          sort_order: number
+          thumbnail_url: string
+          title: string
+          video_url: string
+        }
+        Insert: {
+          created_at?: string
+          duration_seconds?: number
+          enabled?: boolean
+          id?: string
+          sort_order?: number
+          thumbnail_url?: string
+          title: string
+          video_url: string
+        }
+        Update: {
+          created_at?: string
+          duration_seconds?: number
+          enabled?: boolean
+          id?: string
+          sort_order?: number
+          thumbnail_url?: string
+          title?: string
+          video_url?: string
         }
         Relationships: []
       }
