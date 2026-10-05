@@ -12,11 +12,12 @@ interface Props {
   onFatalError?: (msg: string) => void;
   onPlaying?: () => void;
   className?: string;
+  startAt?: number;
 }
 
 const MAX_RETRIES = 5;
 
-export const HlsPlayer = ({ src, poster, live, autoPlay = true, onEnded, onFatalError, onPlaying, className }: Props) => {
+export const HlsPlayer = ({ src, poster, live, autoPlay = true, onEnded, onFatalError, onPlaying, className, startAt }: Props) => {
   const videoRef = useRef<HTMLVideoElement>(null);
   const wrapRef = useRef<HTMLDivElement>(null);
   const [playing, setPlaying] = useState(false);
@@ -34,7 +35,7 @@ export const HlsPlayer = ({ src, poster, live, autoPlay = true, onEnded, onFatal
     const tryPlay = () => { if (autoPlay) video.play().catch(() => {}); };
 
     if (isHls(src) && Hls.isSupported()) {
-      hls = new Hls({ lowLatencyMode: !!live });
+      hls = new Hls({ lowLatencyMode: !!live, startPosition: startAt && startAt > 0 ? startAt : -1 });
       hls.loadSource(src);
       hls.attachMedia(video);
       hls.on(Hls.Events.MANIFEST_PARSED, () => { retries = 0; tryPlay(); });
@@ -51,7 +52,7 @@ export const HlsPlayer = ({ src, poster, live, autoPlay = true, onEnded, onFatal
     } else {
       // Native HLS (Safari/iOS/Android WebView) or MP4
       video.src = src;
-      video.addEventListener("loadedmetadata", tryPlay, { once: true });
+      video.addEventListener("loadedmetadata", () => { if (startAt && startAt > 0 && startAt < (video.duration || Infinity)) video.currentTime = startAt; tryPlay(); }, { once: true });
       const onErr = () => {
         if (retries < MAX_RETRIES) {
           retries++;

@@ -18,6 +18,8 @@ export interface LiveSettings {
   cf_live_input_id: string;
   cf_playback_url: string;
   updated_at: string;
+  mode: "stream" | "playlist";
+  playlist_started_at: string;
 }
 
 export interface Program {
@@ -133,3 +135,26 @@ export const nowNext = (airings: Airing[], now = new Date()) => {
 };
 
 export const fmtTime = (d: Date) => d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+
+export interface PlaylistItem {
+  id: string; title: string; video_url: string; thumbnail_url: string;
+  duration_seconds: number; sort_order: number; enabled: boolean;
+}
+
+export const youTubeId = (url?: string | null): string | null => {
+  if (!url) return null;
+  const m = url.match(/(?:youtube\.com\/(?:watch\?v=|embed\/|live\/|shorts\/)|youtu\.be\/)([\w-]{11})/);
+  return m ? m[1] : null;
+};
+
+/** Where the looping channel is right now: same position for every viewer. */
+export const playlistPosition = (items: PlaylistItem[], startedAt: string, now = Date.now()) => {
+  const total = items.reduce((s, i) => s + i.duration_seconds, 0);
+  if (!items.length || total <= 0) return null;
+  let t = Math.max(0, Math.floor((now - new Date(startedAt).getTime()) / 1000)) % total;
+  for (let i = 0; i < items.length; i++) {
+    if (t < items[i].duration_seconds) return { index: i, offset: t };
+    t -= items[i].duration_seconds;
+  }
+  return { index: 0, offset: 0 };
+};
