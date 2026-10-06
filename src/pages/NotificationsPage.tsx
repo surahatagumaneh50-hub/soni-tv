@@ -24,7 +24,7 @@ const NotificationsPage = () => {
   const { user } = useAuth();
   usePushNotifications();
   const isSupported = pushSupported();
-  const [isEnabled, setIsEnabled] = useState(() => typeof window !== "undefined" && localStorage.getItem("pushEnabled") === "1" && Notification.permission === "granted");
+  const [isEnabled, setIsEnabled] = useState(() => typeof window !== "undefined" && localStorage.getItem("pushEnabled") === "1" && "Notification" in window && Notification.permission === "granted");
   const requestPermission = async () => {
     const r = await enablePush();
     if (r === "registered") { setIsEnabled(true); toast.success("Pop-up notifications are on"); }
