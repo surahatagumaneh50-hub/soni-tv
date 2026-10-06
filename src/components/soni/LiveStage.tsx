@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Radio, RefreshCw, Tv } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { HlsPlayer } from "./HlsPlayer";
+import { PlaylistStage } from "./PlaylistStage";
 import { LiveSettings } from "@/lib/soniLive";
 
 export const LiveStage = ({ settings }: { settings: LiveSettings | null }) => {
@@ -11,6 +12,8 @@ export const LiveStage = ({ settings }: { settings: LiveSettings | null }) => {
   const url = settings?.cf_playback_url || settings?.stream_url || "";
 
   const frame = "relative aspect-video w-full rounded-2xl overflow-hidden border border-border bg-card";
+
+  if (status === "live" && settings?.mode === "playlist") return <PlaylistStage settings={settings} frame={frame} />;
 
   if (status === "live" && url && !failed) {
     return (

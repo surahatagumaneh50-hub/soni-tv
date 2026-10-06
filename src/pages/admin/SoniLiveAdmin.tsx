@@ -6,6 +6,7 @@ import { LiveControl } from "@/components/admin/soni/LiveControl";
 import { ProgramsAdmin } from "@/components/admin/soni/ProgramsAdmin";
 import { ScheduleAdmin } from "@/components/admin/soni/ScheduleAdmin";
 import { AdsAdmin } from "@/components/admin/soni/AdsAdmin";
+import { PlaylistAdmin } from "@/components/admin/soni/PlaylistAdmin";
 import { CloudflareAdmin } from "@/components/admin/soni/CloudflareAdmin";
 import { useLiveSettings, useProgramsAndSchedule } from "@/hooks/useSoniLive";
 import { db, isAdActive, TvAd } from "@/lib/soniLive";
@@ -90,6 +91,7 @@ const SoniLiveAdmin = () => {
         <TabsList className="flex-wrap h-auto">
           <TabsTrigger value="dashboard">Dashboard</TabsTrigger>
           {canLive && <TabsTrigger value="live">Live Control</TabsTrigger>}
+          {canLive && <TabsTrigger value="playlist">Playlist Channel</TabsTrigger>}
           <TabsTrigger value="programs">Programs</TabsTrigger>
           <TabsTrigger value="schedule">Schedule</TabsTrigger>
           {canLive && <TabsTrigger value="ads">Advertisements</TabsTrigger>}
@@ -100,6 +102,7 @@ const SoniLiveAdmin = () => {
         <div className="mt-5">
           <TabsContent value="dashboard"><Dashboard /></TabsContent>
           {canLive && <TabsContent value="live"><LiveControl /></TabsContent>}
+          {canLive && <TabsContent value="playlist"><PlaylistAdmin /></TabsContent>}
           <TabsContent value="programs"><ProgramsAdmin /></TabsContent>
           <TabsContent value="schedule"><ScheduleAdmin /></TabsContent>
           {canLive && <TabsContent value="ads"><AdsAdmin /></TabsContent>}

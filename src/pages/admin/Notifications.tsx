@@ -1,3 +1,4 @@
+import { sendPush } from "@/lib/webPush";
 import { useEffect, useState } from 'react';
 import { AdminLayout } from '@/components/admin/AdminLayout';
 import { Card } from '@/components/ui/card';
@@ -67,7 +68,8 @@ const Notifications = () => {
     if (error) {
       toast.error('Failed to send notification');
     } else {
-      toast.success('Notification sent!');
+      const { data: pr } = await sendPush(form.title, form.message, '/notifications');
+      toast.success(`Notification sent!${pr?.sent != null ? ` Pop-up delivered to ${pr.sent} device(s).` : ''}`);
       setShowModal(false);
       setForm({ title: '', message: '', target_type: 'all', target_value: '' });
       fetchNotifications();
