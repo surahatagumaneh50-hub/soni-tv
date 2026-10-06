@@ -2,6 +2,7 @@ import { Header } from "@/components/Header";
 import { BottomNav } from "@/components/BottomNav";
 import { useAuth } from "@/hooks/useAuth";
 import { usePushNotifications } from "@/hooks/usePushNotifications";
+import { enablePush, pushSupported } from "@/lib/webPush";
 import { Bell, ArrowLeft, Check, Trash2, Video, Crown, Megaphone, BellRing } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useNavigate } from "react-router-dom";
@@ -21,7 +22,17 @@ interface Notification {
 const NotificationsPage = () => {
   const navigate = useNavigate();
   const { user } = useAuth();
-  const { isEnabled, isSupported, requestPermission, permission } = usePushNotifications();
+  usePushNotifications();
+  const isSupported = pushSupported();
+  const [isEnabled, setIsEnabled] = useState(() => typeof window !== "undefined" && localStorage.getItem("pushEnabled") === "1" && "Notification" in window && Notification.permission === "granted");
+  const requestPermission = async () => {
+    const r = await enablePush();
+    if (r === "registered") { setIsEnabled(true); toast.success("Pop-up notifications are on"); }
+    else if (r === "open-in-new-tab") toast.error("Open the app in its own tab (or the installed app) to turn on notifications.");
+    else if (r === "denied") toast.error("Notifications are blocked. Allow them in your browser's site settings.");
+    else if (r === "unsupported") toast.error("This browser can't show pop-up notifications. On iPhone, add the app to your home screen first.");
+    else toast.error("Could not turn on notifications. Please try again.");
+  };
   const [notifications, setNotifications] = useState<Notification[]>([]);
   const [loading, setLoading] = useState(true);
   const [readNotifications, setReadNotifications] = useState<Set<string>>(new Set());

@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Pencil, Plus, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { ImageField } from "./ImageField";
 import { Switch } from "@/components/ui/switch";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { toast } from "@/hooks/use-toast";
@@ -56,7 +57,7 @@ export const AdsAdmin = () => {
           {form && (
             <div className="grid gap-3">
               <Input placeholder="Title" maxLength={120} value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} />
-              <Input placeholder="Image URL" value={form.image_url} onChange={(e) => setForm({ ...form, image_url: e.target.value })} />
+              <ImageField value={form.image_url} onChange={(v) => setForm({ ...form, image_url: v })} />
               <Input placeholder="Video URL (.mp4 / .m3u8)" value={form.video_url} onChange={(e) => setForm({ ...form, video_url: e.target.value })} />
               <Input placeholder="Target URL (where the ad links)" value={form.target_url} onChange={(e) => setForm({ ...form, target_url: e.target.value })} />
               <div className="grid grid-cols-2 gap-3">

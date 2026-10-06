@@ -3,6 +3,8 @@ import { Play, Square, Save, FlaskConical, CheckCircle2, XCircle, Loader2 } from
 import Hls from "hls.js";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { ImageField } from "./ImageField";
+import { sendPush } from "@/lib/webPush";
 import { Textarea } from "@/components/ui/textarea";
 import { toast } from "@/hooks/use-toast";
 import { db, fetchLiveSettings, isHls, LiveSettings, LiveStatus, logActivity, validateStreamUrl } from "@/lib/soniLive";
@@ -81,10 +83,10 @@ export const LiveControl = () => {
     setBusy(true);
     const url = form.stream_url.trim();
     if (!url) { toast({ title: "Enter a Live Video URL first", variant: "destructive" }); setBusy(false); return; }
-    if (!(await save({ status: "starting", enabled: true }))) { setBusy(false); return; }
+    if (!(await save({ status: "starting", enabled: true, mode: "stream" }))) { setBusy(false); return; }
     const ok = await testStream(url, setChecks);
     await db.from("tv_live_settings").update({ status: ok ? "live" : "error", updated_at: new Date().toISOString() }).eq("id", 1);
-    if (ok) { await logActivity("Started Live", "tv_live", null, { url }); toast({ title: "You are LIVE" }); }
+    if (ok) { await logActivity("Started Live", "tv_live", null, { url }); toast({ title: "You are LIVE" }); sendPush("🔴 SONI TV is LIVE", form.title || "Watch now", "/soni-live/watch"); }
     else toast({ title: "Stream could not be played — not set live", description: "Check the results below.", variant: "destructive" });
     await load(); setBusy(false);
   };
@@ -108,7 +110,7 @@ export const LiveControl = () => {
         <label className="text-sm font-medium">Live Title<Input value={form.title} maxLength={120} onChange={(e) => setForm({ ...form, title: e.target.value })} /></label>
         <label className="text-sm font-medium">Live Description<Textarea value={form.description} maxLength={1000} onChange={(e) => setForm({ ...form, description: e.target.value })} /></label>
         <label className="text-sm font-medium">Live Video URL (.m3u8)<Input placeholder="https://customer-xxx.cloudflarestream.com/ID/manifest/video.m3u8" value={form.stream_url} onChange={(e) => setForm({ ...form, stream_url: e.target.value })} /></label>
-        <label className="text-sm font-medium">Thumbnail URL<Input placeholder="https://…" value={form.thumbnail_url} onChange={(e) => setForm({ ...form, thumbnail_url: e.target.value })} /></label>
+        <label className="text-sm font-medium">Thumbnail URL<ImageField placeholder="https://…" value={form.thumbnail_url} onChange={(v) => setForm({ ...form, thumbnail_url: v })} /></label>
         {s?.cf_playback_url && <p className="text-xs text-muted-foreground">Note: a Cloudflare playback URL is set in the Cloudflare tab and takes priority for viewers.</p>}
       </div>
       <div className="flex flex-wrap gap-2">
