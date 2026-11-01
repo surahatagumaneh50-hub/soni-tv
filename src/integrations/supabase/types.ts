@@ -1052,6 +1052,125 @@ export type Database = {
         }
         Relationships: []
       }
+      music_albums: {
+        Row: {
+          artist_id: string | null
+          cover_url: string | null
+          created_at: string
+          id: string
+          release_year: number | null
+          spotify_url: string | null
+          title: string
+        }
+        Insert: {
+          artist_id?: string | null
+          cover_url?: string | null
+          created_at?: string
+          id?: string
+          release_year?: number | null
+          spotify_url?: string | null
+          title: string
+        }
+        Update: {
+          artist_id?: string | null
+          cover_url?: string | null
+          created_at?: string
+          id?: string
+          release_year?: number | null
+          spotify_url?: string | null
+          title?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "music_albums_artist_id_fkey"
+            columns: ["artist_id"]
+            isOneToOne: false
+            referencedRelation: "music_artists"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      music_artists: {
+        Row: {
+          bio: string | null
+          created_at: string
+          id: string
+          image_url: string | null
+          name: string
+          sort_order: number
+          spotify_url: string | null
+        }
+        Insert: {
+          bio?: string | null
+          created_at?: string
+          id?: string
+          image_url?: string | null
+          name: string
+          sort_order?: number
+          spotify_url?: string | null
+        }
+        Update: {
+          bio?: string | null
+          created_at?: string
+          id?: string
+          image_url?: string | null
+          name?: string
+          sort_order?: number
+          spotify_url?: string | null
+        }
+        Relationships: []
+      }
+      music_tracks: {
+        Row: {
+          album_id: string | null
+          artist_id: string | null
+          audio_url: string | null
+          cover_url: string | null
+          created_at: string
+          id: string
+          sort_order: number
+          spotify_url: string | null
+          title: string
+        }
+        Insert: {
+          album_id?: string | null
+          artist_id?: string | null
+          audio_url?: string | null
+          cover_url?: string | null
+          created_at?: string
+          id?: string
+          sort_order?: number
+          spotify_url?: string | null
+          title: string
+        }
+        Update: {
+          album_id?: string | null
+          artist_id?: string | null
+          audio_url?: string | null
+          cover_url?: string | null
+          created_at?: string
+          id?: string
+          sort_order?: number
+          spotify_url?: string | null
+          title?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "music_tracks_album_id_fkey"
+            columns: ["album_id"]
+            isOneToOne: false
+            referencedRelation: "music_albums"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "music_tracks_artist_id_fkey"
+            columns: ["artist_id"]
+            isOneToOne: false
+            referencedRelation: "music_artists"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       news_posts: {
         Row: {
           approved_by: string | null
