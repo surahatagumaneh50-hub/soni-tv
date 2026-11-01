@@ -278,6 +278,7 @@ const MusicPage = () => {
           </div>
         ) : (
           <>
+            <SoniMusicLibrary />
             {recent.length > 0 && (
               <Section title="Recently Played" items={recent} loading={false} onPlay={play} />
             )}

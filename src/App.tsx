@@ -131,6 +131,7 @@ const App = () => (
               <Route path="/my-channel/uploads" element={<MyChannelUploadsPage />} />
               <Route path="/channel/:handle" element={<ChannelPage />} />
               <Route path="/profile" element={<ProfilePage />} />
+              <Route path="/profile/edit" element={<EditProfilePage />} />
               <Route path="/history" element={<WatchHistoryPage />} />
               <Route path="/favorites" element={<FavoritesPage />} />
               <Route path="/downloads" element={<DownloadsPage />} />
