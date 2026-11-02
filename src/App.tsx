@@ -25,6 +25,7 @@ import SoniAboutPage from "./pages/soni/SoniAboutPage";
 import SoniLiveAdmin from "./pages/admin/SoniLiveAdmin";
 import MusicPage from "./pages/MusicPage";
 import ProfilePage from "./pages/ProfilePage";
+import EditProfilePage from "./pages/EditProfilePage";
 import WatchHistoryPage from "./pages/WatchHistoryPage";
 import FavoritesPage from "./pages/FavoritesPage";
 import DownloadsPage from "./pages/DownloadsPage";
