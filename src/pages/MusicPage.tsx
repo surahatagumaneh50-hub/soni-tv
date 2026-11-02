@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback, useMemo, useRef } from "react";
+import { SoniMusicLibrary } from "@/components/music/SoniMusicLibrary";
 import { ArrowLeft, Music, Search, Play, ListMusic, RefreshCw } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
