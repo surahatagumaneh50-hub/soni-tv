@@ -24,8 +24,12 @@ async function sp(path: string, retry = true): Promise<any> {
   const r = await fetch(`https://api.spotify.com/v1${path}`, { headers: { Authorization: `Bearer ${await spotifyToken()}` } });
   if (r.status === 401 && retry) { cached = null; return sp(path, false); }
   if (r.status === 429) throw new Error("Spotify is busy, try again in a minute");
-  const d = await r.json().catch(() => ({}));
-  if (!r.ok) throw new Error(`Spotify error: ${d?.error?.message || r.status}`);
+  const text = await r.text();
+  let d: any = {}; try { d = JSON.parse(text); } catch { /* plain text */ }
+  if (!r.ok) {
+    if (/premium/i.test(text)) throw new Error("Spotify needs the owner of the Spotify developer app to have an active Spotify Premium subscription.");
+    throw new Error(`Spotify error: ${d?.error?.message || text.slice(0, 200) || r.status}`);
+  }
   return d;
 }
 const img = (imgs?: { url: string }[]) => imgs?.[0]?.url ?? null;
