@@ -13,6 +13,12 @@ serve(async (req) => {
     const { sessionId } = await req.json();
     if (!sessionId) throw new Error("sessionId required");
 
+    if (!Deno.env.get("STRIPE_SECRET_KEY")) {
+
+      return new Response(JSON.stringify({ error: "Payments are not set up yet." }), { status: 503, headers: { ...corsHeaders, "Content-Type": "application/json" } });
+
+    }
+
     const stripe = new Stripe(Deno.env.get("STRIPE_SECRET_KEY") || "", {
       apiVersion: "2025-08-27.basil",
     });
