@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { MusicLibraryAdmin } from "@/components/admin/MusicLibraryAdmin";
+import { SpotifyImport } from "@/components/admin/SpotifyImport";
 import { AdminLayout } from "@/components/admin/AdminLayout";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -106,10 +107,12 @@ const MusicSettingsPage = () => {
     );
   }
 
+  const [libKey, setLibKey] = useState(0);
   return (
     <AdminLayout>
       <div className="space-y-6 pb-10">
-        <MusicLibraryAdmin />
+        <SpotifyImport onImported={() => setLibKey((k) => k + 1)} />
+        <MusicLibraryAdmin key={libKey} />
         <div className="flex items-center justify-between gap-4 flex-wrap">
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-xl bg-primary/15 flex items-center justify-center">
