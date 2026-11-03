@@ -115,6 +115,6 @@ Deno.serve(async (req) => {
     }
     return json({ ok: true, artist: a.name, albums: albums.length, newAlbums, newTracks });
   } catch (e) {
-    return json({ error: e instanceof Error ? e.message : String(e) }, 500);
+    return json({ error: e instanceof Error ? e.message : String(e) }, 200);
   }
 });
