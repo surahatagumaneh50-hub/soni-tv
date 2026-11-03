@@ -32,6 +32,7 @@ const MusicSettingsPage = () => {
   const [searchType, setSearchType] = useState<"playlist" | "channel">("playlist");
   const [results, setResults] = useState<FeaturedItem[]>([]);
   const [searching, setSearching] = useState(false);
+  const [libKey, setLibKey] = useState(0);
 
   useEffect(() => {
     fetchMusicSettings().then((s) => {
@@ -107,7 +108,6 @@ const MusicSettingsPage = () => {
     );
   }
 
-  const [libKey, setLibKey] = useState(0);
   return (
     <AdminLayout>
       <div className="space-y-6 pb-10">
