@@ -1,5 +1,4 @@
 import { useState, useEffect, useCallback, useMemo, useRef } from "react";
-import { SoniMusicLibrary } from "@/components/music/SoniMusicLibrary";
 import { ArrowLeft, Music, Search, Play, ListMusic, RefreshCw } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
@@ -279,7 +278,28 @@ const MusicPage = () => {
           </div>
         ) : (
           <>
-            <SoniMusicLibrary />
+            {settings.featured_videos.length > 0 && (() => {
+              const fv = settings.featured_videos.map((f) => ({ id: f.id, title: f.title, artist: "SONI TV Music", thumbnail: f.thumbnail } as Track));
+              const hero = fv[0];
+              return (
+                <>
+                  <button onClick={() => play(hero, fv)} className="relative mx-4 mt-4 block w-[calc(100%-2rem)] aspect-video rounded-3xl overflow-hidden border border-border/50 text-left group shadow-xl">
+                    <img src={hero.thumbnail} alt={hero.title} className="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
+                    <div className="absolute inset-0 bg-gradient-to-t from-background via-background/30 to-transparent" />
+                    <div className="absolute bottom-0 left-0 right-0 p-4 flex items-end gap-3">
+                      <div className="flex-1 min-w-0">
+                        <span className="text-[10px] font-bold uppercase tracking-widest text-primary">Featured</span>
+                        <p className="text-base font-bold text-foreground line-clamp-2">{hero.title}</p>
+                      </div>
+                      <div className="w-12 h-12 rounded-full bg-primary flex items-center justify-center shadow-lg shrink-0">
+                        <Play className="w-5 h-5 text-primary-foreground fill-current ml-0.5" />
+                      </div>
+                    </div>
+                  </button>
+                  {fv.length > 1 && <Section title="Featured Music Videos" items={fv.slice(1)} loading={false} onPlay={(t) => play(t, fv)} />}
+                </>
+              );
+            })()}
             {recent.length > 0 && (
               <Section title="Recently Played" items={recent} loading={false} onPlay={play} />
             )}

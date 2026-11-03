@@ -1,6 +1,4 @@
 import { useEffect, useState } from "react";
-import { MusicLibraryAdmin } from "@/components/admin/MusicLibraryAdmin";
-import { SpotifyImport } from "@/components/admin/SpotifyImport";
 import { AdminLayout } from "@/components/admin/AdminLayout";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -10,7 +8,7 @@ import { Switch } from "@/components/ui/switch";
 import { Skeleton } from "@/components/ui/skeleton";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
-import { Music, Save, Plus, Trash2, Search, ListMusic, Users } from "lucide-react";
+import { Music, Save, Plus, Trash2, Search, ListMusic, Users, Video } from "lucide-react";
 import {
   DEFAULT_MUSIC_SETTINGS,
   MUSIC_SETTINGS_KEY,
@@ -29,10 +27,9 @@ const MusicSettingsPage = () => {
 
   const [newCat, setNewCat] = useState({ label: "", q: "" });
   const [query, setQuery] = useState("");
-  const [searchType, setSearchType] = useState<"playlist" | "channel">("playlist");
+  const [searchType, setSearchType] = useState<"video" | "playlist" | "channel">("video");
   const [results, setResults] = useState<FeaturedItem[]>([]);
   const [searching, setSearching] = useState(false);
-  const [libKey, setLibKey] = useState(0);
 
   useEffect(() => {
     fetchMusicSettings().then((s) => {
@@ -87,13 +84,13 @@ const MusicSettingsPage = () => {
   };
 
   const addFeatured = (item: FeaturedItem) => {
-    const key = searchType === "playlist" ? "featured_playlists" : "featured_artists";
+    const key = searchType === "video" ? "featured_videos" : searchType === "playlist" ? "featured_playlists" : "featured_artists";
     const list = settings[key];
     if (list.some((i) => i.id === item.id)) return;
     update({ [key]: [...list, item] } as Partial<MusicSettings>);
   };
 
-  const removeFeatured = (key: "featured_playlists" | "featured_artists", id: string) =>
+  const removeFeatured = (key: "featured_videos" | "featured_playlists" | "featured_artists", id: string) =>
     update({ [key]: settings[key].filter((i) => i.id !== id) } as Partial<MusicSettings>);
 
   if (loading) {
@@ -111,8 +108,6 @@ const MusicSettingsPage = () => {
   return (
     <AdminLayout>
       <div className="space-y-6 pb-10">
-        <SpotifyImport onImported={() => setLibKey((k) => k + 1)} />
-        <MusicLibraryAdmin key={libKey} />
         <div className="flex items-center justify-between gap-4 flex-wrap">
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-xl bg-primary/15 flex items-center justify-center">
@@ -305,16 +300,17 @@ const MusicSettingsPage = () => {
 
         {/* Featured */}
         <Card className="p-5 space-y-4">
-          <h2 className="font-semibold text-foreground">Featured playlists & artists</h2>
+          <h2 className="font-semibold text-foreground">Search YouTube Music & add to the app</h2>
+          <p className="text-xs text-muted-foreground -mt-2">Click a result to add it, then press Save Changes.</p>
           <div className="flex gap-2 flex-wrap items-center">
             <div className="flex rounded-lg border border-border overflow-hidden">
-              {(["playlist", "channel"] as const).map((t) => (
+              {(["video", "playlist", "channel"] as const).map((t) => (
                 <button
                   key={t}
                   onClick={() => { setSearchType(t); setResults([]); }}
                   className={`px-3 py-2 text-sm font-medium ${searchType === t ? "bg-primary text-primary-foreground" : "bg-card text-muted-foreground"}`}
                 >
-                  {t === "playlist" ? "Playlists" : "Artists"}
+                  {t === "video" ? "Music videos" : t === "playlist" ? "Playlists" : "Artists / channels"}
                 </button>
               ))}
             </div>
@@ -322,7 +318,7 @@ const MusicSettingsPage = () => {
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               onKeyDown={(e) => e.key === "Enter" && runSearch()}
-              placeholder={searchType === "playlist" ? "Search YouTube playlists..." : "Search YouTube artists/channels..."}
+              placeholder={searchType === "video" ? "Search YouTube music videos..." : searchType === "playlist" ? "Search YouTube playlists..." : "Search YouTube artists/channels..."}
               className="flex-1 min-w-[220px]"
             />
             <Button onClick={runSearch} disabled={searching}>
@@ -345,8 +341,9 @@ const MusicSettingsPage = () => {
             </div>
           )}
 
-          <div className="grid md:grid-cols-2 gap-5 pt-2">
+          <div className="grid md:grid-cols-3 gap-5 pt-2">
             {([
+              { key: "featured_videos" as const, label: "Featured music videos", Icon: Video },
               { key: "featured_playlists" as const, label: "Featured playlists", Icon: ListMusic },
               { key: "featured_artists" as const, label: "Featured artists", Icon: Users },
             ]).map(({ key, label, Icon }) => (
