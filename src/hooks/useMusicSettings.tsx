@@ -20,6 +20,7 @@ export interface MusicSettings {
   categories: MusicCategory[];
   featured_playlists: FeaturedItem[];
   featured_artists: FeaturedItem[];
+  featured_videos: FeaturedItem[];
   background_playback_enabled: boolean;
   background_playback_default: boolean;
   lockscreen_controls: boolean;
@@ -49,6 +50,7 @@ export const DEFAULT_MUSIC_SETTINGS: MusicSettings = {
   ],
   featured_playlists: [],
   featured_artists: [],
+  featured_videos: [],
   background_playback_enabled: true,
   background_playback_default: true,
   lockscreen_controls: true,
@@ -68,6 +70,7 @@ export function normalizeMusicSettings(value: unknown): MusicSettings {
     categories: Array.isArray(v.categories) && v.categories.length ? v.categories : DEFAULT_MUSIC_SETTINGS.categories,
     featured_playlists: Array.isArray(v.featured_playlists) ? v.featured_playlists : [],
     featured_artists: Array.isArray(v.featured_artists) ? v.featured_artists : [],
+    featured_videos: Array.isArray(v.featured_videos) ? v.featured_videos : [],
     background_playback_enabled: v.background_playback_enabled !== false,
     background_playback_default: v.background_playback_default !== false,
     lockscreen_controls: v.lockscreen_controls !== false,
