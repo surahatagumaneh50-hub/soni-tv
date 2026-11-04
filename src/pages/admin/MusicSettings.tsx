@@ -107,6 +107,42 @@ const MusicSettingsPage = () => {
     toast.success("Added — press Save Changes");
   };
 
+  const [selected, setSelected] = useState<Set<string>>(new Set());
+  const [source, setSource] = useState<string | null>(null);
+
+  const toggleSel = (id: string) =>
+    setSelected((prev) => { const n = new Set(prev); n.has(id) ? n.delete(id) : n.add(id); return n; });
+
+  const openVideos = async (r: FeaturedItem, kind: "playlist" | "channel") => {
+    setSearching(true);
+    try {
+      const { data, error } = await supabase.functions.invoke("youtube-search", {
+        body: kind === "playlist"
+          ? { action: "playlistVideos", playlistId: r.id, maxResults: 50 }
+          : { action: "channelVideos", channelId: r.id, maxResults: 50 },
+      });
+      if (error) throw error;
+      const items = (data?.items || []).map((i: any) => ({ id: i.id, title: i.title, thumbnail: i.thumbnail, channelTitle: i.channelTitle }));
+      setSearchType("video");
+      setResults(items);
+      setSelected(new Set());
+      setSource(r.title);
+      if (!items.length) toast.info("No videos found");
+    } catch {
+      toast.error("Could not load videos");
+    }
+    setSearching(false);
+  };
+
+  const addSelected = () => {
+    const list = settings.featured_videos;
+    const toAdd = results.filter((r) => selected.has(r.id) && !list.some((i) => i.id === r.id));
+    if (!toAdd.length) { toast.info("Nothing new to add"); return; }
+    update({ featured_videos: [...list, ...toAdd] });
+    setSelected(new Set());
+    toast.success(`${toAdd.length} videos added — press Save Changes`);
+  };
+
   const removeFeatured = (key: "featured_videos" | "featured_playlists" | "featured_artists", id: string) =>
     update({ [key]: settings[key].filter((i) => i.id !== id) } as Partial<MusicSettings>);
 
@@ -184,6 +220,20 @@ const MusicSettingsPage = () => {
               ))}
             </div>
           ) : results.length > 0 ? (
+            <>
+            {searchType === "video" && (
+              <div className="flex flex-wrap items-center gap-2 rounded-2xl bg-background/70 border border-border px-4 py-2.5">
+                {source && <span className="text-sm font-semibold text-foreground mr-2 truncate max-w-full">From: {source}</span>}
+                <span className="text-sm text-muted-foreground">{selected.size} selected</span>
+                <Button size="sm" variant="outline" className="rounded-full" onClick={() =>
+                  setSelected(selected.size === results.length ? new Set() : new Set(results.map((r) => r.id)))}>
+                  {selected.size === results.length ? "Clear all" : "Select all"}
+                </Button>
+                <Button size="sm" className="rounded-full ml-auto" disabled={!selected.size} onClick={addSelected}>
+                  <Plus className="w-3.5 h-3.5 mr-1" />Add selected ({selected.size})
+                </Button>
+              </div>
+            )}
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-x-4 gap-y-6">
               {results.map((r) => {
                 const key = searchType === "video" ? "featured_videos" : searchType === "playlist" ? "featured_playlists" : "featured_artists";
@@ -195,7 +245,13 @@ const MusicSettingsPage = () => {
                         <img src={r.thumbnail} alt={r.title} loading="lazy" className="w-24 h-24 rounded-full object-cover" />
                       </div>
                     ) : (
-                      <div className="relative aspect-video rounded-xl overflow-hidden bg-muted">
+                      <div className={`relative aspect-video rounded-xl overflow-hidden bg-muted ${searchType === "video" ? "cursor-pointer" : ""} ${selected.has(r.id) ? "ring-4 ring-primary" : ""}`}
+                        onClick={() => searchType === "video" && toggleSel(r.id)}>
+                        {searchType === "video" && (
+                          <span className={`absolute top-2 left-2 z-10 w-6 h-6 rounded-md border-2 flex items-center justify-center text-xs font-bold ${selected.has(r.id) ? "bg-primary border-primary text-primary-foreground" : "bg-background/80 border-border"}`}>
+                            {selected.has(r.id) ? "✓" : ""}
+                          </span>
+                        )}
                         <img src={r.thumbnail} alt={r.title} loading="lazy" className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" />
                         {searchType === "playlist" && (
                           <span className="absolute bottom-2 right-2 flex items-center gap-1 rounded-md bg-background/85 px-2 py-0.5 text-xs font-medium"><ListMusic className="w-3 h-3" /> Playlist</span>
@@ -211,10 +267,16 @@ const MusicSettingsPage = () => {
                         {added ? "Added" : <><Plus className="w-3.5 h-3.5 mr-1" />Add</>}
                       </Button>
                     </div>
+                    {searchType !== "video" && (
+                      <Button size="sm" variant="outline" className="mt-2 w-full rounded-full" onClick={() => openVideos(r, searchType)}>
+                        <Video className="w-3.5 h-3.5 mr-1" />Pick videos
+                      </Button>
+                    )}
                   </div>
                 );
               })}
             </div>
+            </>
           ) : (
             <p className="text-sm text-muted-foreground text-center py-8">Search or tap a topic above to discover music on YouTube.</p>
           )}
