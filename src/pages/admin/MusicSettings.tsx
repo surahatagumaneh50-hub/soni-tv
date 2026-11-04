@@ -68,6 +68,8 @@ const MusicSettingsPage = () => {
   const runSearch = async () => {
     if (!query.trim()) return;
     setSearching(true);
+    setSelected(new Set());
+    setSource(null);
     try {
       const q = query.trim();
       const vid = q.match(/(?:youtu\.be\/|[?&]v=|\/shorts\/|\/embed\/|\/live\/)([\w-]{11})/)?.[1];
