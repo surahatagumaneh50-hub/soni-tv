@@ -69,9 +69,26 @@ const MusicSettingsPage = () => {
     if (!query.trim()) return;
     setSearching(true);
     try {
+      const q = query.trim();
+      const vid = q.match(/(?:youtu\.be\/|[?&]v=|\/shorts\/|\/embed\/|\/live\/)([\w-]{11})/)?.[1];
+      const pl = q.match(/[?&]list=([\w-]+)/)?.[1];
+      if (/^https?:\/\//i.test(q) && (vid || pl)) {
+        const isPl = !!pl && (!vid || searchType === "playlist");
+        const id = isPl ? pl! : vid!;
+        const oe = await fetch(`https://www.youtube.com/oembed?format=json&url=${encodeURIComponent(isPl ? `https://www.youtube.com/playlist?list=${id}` : `https://www.youtube.com/watch?v=${id}`)}`).then((r) => r.ok ? r.json() : null).catch(() => null);
+        setSearchType(isPl ? "playlist" : "video");
+        setResults([{ id, title: oe?.title || (isPl ? "YouTube playlist" : "YouTube video"), thumbnail: oe?.thumbnail_url || (vid ? `https://img.youtube.com/vi/${vid}/hqdefault.jpg` : "") }]);
+        setSearching(false);
+        return;
+      }
+      let type = searchType;
+      let term = q;
+      const ch = q.match(/youtube\.com\/(?:channel\/(UC[\w-]+)|(@[\w.-]+)|c\/([\w.-]+)|user\/([\w.-]+))/i);
+      if (ch) { type = "channel"; setSearchType("channel"); term = ch[1] || ch[2] || ch[3] || ch[4]; }
       const { data, error } = await supabase.functions.invoke("youtube-search", {
-        body: { action: "search", q: query, type: searchType, maxResults: 12 },
+    if (list.some((i) => i.id === item.id)) { toast.info("Already added"); return; }
       });
+    toast.success("Added — press Save Changes");
       if (error) throw error;
       setResults(
         (data?.items || []).map((i: any) => ({ id: i.id, title: i.title, thumbnail: i.thumbnail }))
