@@ -86,9 +86,8 @@ const MusicSettingsPage = () => {
       const ch = q.match(/youtube\.com\/(?:channel\/(UC[\w-]+)|(@[\w.-]+)|c\/([\w.-]+)|user\/([\w.-]+))/i);
       if (ch) { type = "channel"; setSearchType("channel"); term = ch[1] || ch[2] || ch[3] || ch[4]; }
       const { data, error } = await supabase.functions.invoke("youtube-search", {
-    if (list.some((i) => i.id === item.id)) { toast.info("Already added"); return; }
+        body: { action: "search", q: term, type, maxResults: ch ? 3 : 12 },
       });
-    toast.success("Added — press Save Changes");
       if (error) throw error;
       setResults(
         (data?.items || []).map((i: any) => ({ id: i.id, title: i.title, thumbnail: i.thumbnail }))
@@ -103,8 +102,9 @@ const MusicSettingsPage = () => {
   const addFeatured = (item: FeaturedItem) => {
     const key = searchType === "video" ? "featured_videos" : searchType === "playlist" ? "featured_playlists" : "featured_artists";
     const list = settings[key];
-    if (list.some((i) => i.id === item.id)) return;
+    if (list.some((i) => i.id === item.id)) { toast.info("Already added"); return; }
     update({ [key]: [...list, item] } as Partial<MusicSettings>);
+    toast.success("Added — press Save Changes");
   };
 
   const removeFeatured = (key: "featured_videos" | "featured_playlists" | "featured_artists", id: string) =>
