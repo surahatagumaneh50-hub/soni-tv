@@ -90,7 +90,7 @@ const MusicSettingsPage = () => {
       });
       if (error) throw error;
       setResults(
-        (data?.items || []).map((i: any) => ({ id: i.id, title: i.title, thumbnail: i.thumbnail }))
+        (data?.items || []).map((i: any) => ({ id: i.id, title: i.title, thumbnail: i.thumbnail, channelTitle: i.channelTitle }))
       );
     } catch {
       toast.error("Search failed");
@@ -131,8 +131,8 @@ const MusicSettingsPage = () => {
               <Music className="w-5 h-5 text-primary" />
             </div>
             <div>
-              <h1 className="text-2xl font-bold text-foreground">Music Settings</h1>
-              <p className="text-muted-foreground">Control the Music page, featured content and recommendations</p>
+              <h1 className="text-2xl font-bold text-foreground">Music</h1>
+              <p className="text-muted-foreground">Discover YouTube music and add it to SONI TV</p>
             </div>
           </div>
           <Button onClick={() => save(settings)} disabled={saving}>
@@ -141,6 +141,120 @@ const MusicSettingsPage = () => {
           </Button>
         </div>
 
+        {/* Discovery */}
+        <section className="rounded-3xl border border-border bg-gradient-to-br from-primary/10 via-card to-accent/10 p-4 md:p-6 space-y-5">
+          <div className="flex flex-col md:flex-row gap-3 md:items-center">
+            <div className="relative flex-1">
+              <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-muted-foreground" />
+              <Input
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                onKeyDown={(e) => e.key === "Enter" && runSearch()}
+                placeholder="Search YouTube or paste a video, playlist or channel link"
+                className="h-12 pl-12 rounded-full bg-background/80 text-base"
+              />
+            </div>
+            <Button onClick={runSearch} disabled={searching} className="h-12 rounded-full px-6">
+              {searching ? "Searching..." : "Search"}
+            </Button>
+          </div>
+          <div className="flex gap-2 overflow-x-auto scrollbar-none">
+            {(["video", "playlist", "channel"] as const).map((t) => (
+              <button
+                key={t}
+                onClick={() => { setSearchType(t); setResults([]); }}
+                className={`px-4 py-1.5 rounded-full text-sm font-medium whitespace-nowrap transition-colors ${searchType === t ? "bg-foreground text-background" : "bg-muted text-foreground hover:bg-muted/70"}`}
+              >
+                {t === "video" ? "Videos" : t === "playlist" ? "Playlists" : "Channels"}
+              </button>
+            ))}
+            {["Soninke music", "Afrobeats", "Mandingue", "Nasheed"].map((s) => (
+              <button key={s} onClick={() => { setQuery(s); setTimeout(() => document.getElementById("yt-go")?.click(), 0); }}
+                className="px-4 py-1.5 rounded-full text-sm whitespace-nowrap border border-border text-muted-foreground hover:text-foreground">
+                {s}
+              </button>
+            ))}
+            <button id="yt-go" className="hidden" onClick={runSearch} />
+          </div>
+
+          {searching ? (
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-x-4 gap-y-6">
+              {Array.from({ length: 8 }).map((_, i) => (
+                <div key={i} className="space-y-2"><Skeleton className="aspect-video rounded-xl" /><Skeleton className="h-4 w-3/4" /></div>
+              ))}
+            </div>
+          ) : results.length > 0 ? (
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-x-4 gap-y-6">
+              {results.map((r) => {
+                const key = searchType === "video" ? "featured_videos" : searchType === "playlist" ? "featured_playlists" : "featured_artists";
+                const added = settings[key].some((i) => i.id === r.id);
+                return (
+                  <div key={r.id} className="group">
+                    {searchType === "channel" ? (
+                      <div className="aspect-video rounded-xl bg-muted flex items-center justify-center">
+                        <img src={r.thumbnail} alt={r.title} loading="lazy" className="w-24 h-24 rounded-full object-cover" />
+                      </div>
+                    ) : (
+                      <div className="relative aspect-video rounded-xl overflow-hidden bg-muted">
+                        <img src={r.thumbnail} alt={r.title} loading="lazy" className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" />
+                        {searchType === "playlist" && (
+                          <span className="absolute bottom-2 right-2 flex items-center gap-1 rounded-md bg-background/85 px-2 py-0.5 text-xs font-medium"><ListMusic className="w-3 h-3" /> Playlist</span>
+                        )}
+                      </div>
+                    )}
+                    <div className="mt-2 flex gap-2 items-start">
+                      <div className="flex-1 min-w-0">
+                        <p className="text-sm font-semibold line-clamp-2 text-foreground">{r.title}</p>
+                        {(r as any).channelTitle && <p className="text-xs text-muted-foreground truncate">{(r as any).channelTitle}</p>}
+                      </div>
+                      <Button size="sm" variant={added ? "secondary" : "default"} className="rounded-full shrink-0" disabled={added} onClick={() => addFeatured(r)}>
+                        {added ? "Added" : <><Plus className="w-3.5 h-3.5 mr-1" />Add</>}
+                      </Button>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          ) : (
+            <p className="text-sm text-muted-foreground text-center py-8">Search or tap a topic above to discover music on YouTube.</p>
+          )}
+        </section>
+
+        {/* Library */}
+        <section className="space-y-6">
+          <h2 className="text-lg font-bold text-foreground">Your music in the app</h2>
+          {([
+            { key: "featured_videos" as const, label: "Music videos", Icon: Video, round: false },
+            { key: "featured_playlists" as const, label: "Playlists", Icon: ListMusic, round: false },
+            { key: "featured_artists" as const, label: "Channels", Icon: Users, round: true },
+          ]).map(({ key, label, Icon, round }) => (
+            <div key={key} className="space-y-3">
+              <div className="flex items-center gap-2 text-sm font-semibold text-foreground">
+                <Icon className="w-4 h-4 text-primary" /> {label}
+                <span className="text-xs font-normal text-muted-foreground">({settings[key].length})</span>
+              </div>
+              {settings[key].length === 0 ? (
+                <p className="text-xs text-muted-foreground">Nothing yet.</p>
+              ) : (
+                <div className="flex gap-4 overflow-x-auto pb-2 scrollbar-none">
+                  {settings[key].map((i) => (
+                    <div key={i.id} className={`relative shrink-0 group ${round ? "w-28 text-center" : "w-56"}`}>
+                      <img src={i.thumbnail} alt={i.title} loading="lazy" className={round ? "w-28 h-28 rounded-full object-cover" : "w-56 aspect-video rounded-xl object-cover"} />
+                      <p className="mt-1.5 text-xs font-medium line-clamp-2 text-foreground">{i.title}</p>
+                      <Button size="icon" variant="destructive" className="absolute top-1.5 right-1.5 h-8 w-8 rounded-full" onClick={() => removeFeatured(key, i.id)} aria-label={`Remove ${i.title}`}>
+                        <Trash2 className="w-4 h-4" />
+                      </Button>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          ))}
+        </section>
+
+        <details className="group rounded-2xl border border-border">
+          <summary className="cursor-pointer select-none px-5 py-4 font-semibold text-foreground">Music page settings</summary>
+          <div className="space-y-6 p-4 pt-0">
         {/* General */}
         <Card className="p-5 space-y-5">
           <h2 className="font-semibold text-foreground">General</h2>
@@ -315,76 +429,8 @@ const MusicSettingsPage = () => {
           </div>
         </Card>
 
-        {/* Featured */}
-        <Card className="p-5 space-y-4">
-          <h2 className="font-semibold text-foreground">Search YouTube Music & add to the app</h2>
-          <p className="text-xs text-muted-foreground -mt-2">Click a result to add it, then press Save Changes.</p>
-          <div className="flex gap-2 flex-wrap items-center">
-            <div className="flex rounded-lg border border-border overflow-hidden">
-              {(["video", "playlist", "channel"] as const).map((t) => (
-                <button
-                  key={t}
-                  onClick={() => { setSearchType(t); setResults([]); }}
-                  className={`px-3 py-2 text-sm font-medium ${searchType === t ? "bg-primary text-primary-foreground" : "bg-card text-muted-foreground"}`}
-                >
-                  {t === "video" ? "Music videos" : t === "playlist" ? "Playlists" : "Artists / channels"}
-                </button>
-              ))}
-            </div>
-            <Input
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              onKeyDown={(e) => e.key === "Enter" && runSearch()}
-              placeholder={searchType === "video" ? "Search YouTube music videos..." : searchType === "playlist" ? "Search YouTube playlists..." : "Search YouTube artists/channels..."}
-              className="flex-1 min-w-[220px]"
-            />
-            <Button onClick={runSearch} disabled={searching}>
-              <Search className="w-4 h-4 mr-1" /> {searching ? "Searching..." : "Search"}
-            </Button>
           </div>
-
-          {results.length > 0 && (
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-              {results.map((r) => (
-                <button
-                  key={r.id}
-                  onClick={() => addFeatured(r)}
-                  className="text-left rounded-xl border border-border overflow-hidden hover:border-primary transition-colors"
-                >
-                  <img src={r.thumbnail} alt={r.title} loading="lazy" className="w-full h-24 object-cover" />
-                  <p className="p-2 text-xs font-medium line-clamp-2">{r.title}</p>
-                </button>
-              ))}
-            </div>
-          )}
-
-          <div className="grid md:grid-cols-3 gap-5 pt-2">
-            {([
-              { key: "featured_videos" as const, label: "Featured music videos", Icon: Video },
-              { key: "featured_playlists" as const, label: "Featured playlists", Icon: ListMusic },
-              { key: "featured_artists" as const, label: "Featured artists", Icon: Users },
-            ]).map(({ key, label, Icon }) => (
-              <div key={key} className="space-y-2">
-                <div className="flex items-center gap-2 text-sm font-semibold">
-                  <Icon className="w-4 h-4 text-primary" /> {label}
-                </div>
-                {settings[key].length === 0 ? (
-                  <p className="text-xs text-muted-foreground">None yet — search above and click a result to feature it.</p>
-                ) : (
-                  settings[key].map((i) => (
-                    <div key={i.id} className="flex items-center gap-3 p-2 rounded-xl border border-border">
-                      <img src={i.thumbnail} alt={i.title} className="w-12 h-12 rounded-lg object-cover" />
-                      <p className="text-xs flex-1 line-clamp-2">{i.title}</p>
-                      <Button variant="ghost" size="icon" onClick={() => removeFeatured(key, i.id)} aria-label={`Remove ${i.title}`}>
-                        <Trash2 className="w-4 h-4 text-destructive" />
-                      </Button>
-                    </div>
-                  ))
-                )}
-              </div>
-            ))}
-          </div>
-        </Card>
+        </details>
 
         <div className="flex justify-end">
           <Button onClick={() => save(settings)} disabled={saving}>
