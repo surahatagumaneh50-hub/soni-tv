@@ -15,6 +15,7 @@ import heroBanner from "@/assets/hero-banner.jpg";
 import { InFeedAdBanner, interleaveAds } from "@/components/InFeedAdBanner";
 import { Footer } from "@/components/Footer";
 import { WebsitesRow } from "@/components/WebsitesRow";
+import { HomeHeroCarousel } from "@/components/HomeHeroCarousel";
 
 interface VideoItem {
   id: string;
@@ -190,61 +191,7 @@ const Index = () => {
       <Header />
       
       <main className="pt-16">
-        {/* Modern Hero Section */}
-        <section className="relative h-[50vh] min-h-[320px] max-h-[420px] overflow-hidden">
-          <div className="absolute inset-0">
-            <img src={heroBanner} alt="Soninke TV" className="w-full h-full object-cover" />
-            <div className="absolute inset-0 bg-gradient-to-t from-background via-background/70 to-background/20" />
-          </div>
-          <div className="absolute inset-0 flex flex-col justify-end p-5 pb-6">
-            <div className="animate-fade-up space-y-3">
-              <div className="flex items-center gap-2">
-                <span className="px-2.5 py-1 bg-primary/90 text-primary-foreground text-xs font-bold rounded-full">
-                  SONI TV
-                </span>
-                <span className="px-2.5 py-1 bg-accent/20 text-accent text-xs font-bold rounded-full">
-                  🌍 Soninke Worldwide
-                </span>
-              </div>
-              <h1 className="text-2xl md:text-3xl font-extrabold text-foreground leading-tight">
-                Your Culture,{" "}
-                <span className="text-gradient">Your Stories</span>
-              </h1>
-              <p className="text-sm text-muted-foreground max-w-sm">
-                Stream movies, music, religion & community content in Soninke
-              </p>
-              <div className="flex items-center gap-3 pt-1">
-                <Button
-                  variant="hero"
-                  size="lg"
-                  className="gap-2 rounded-xl"
-                  onClick={() => navigate("/search")}
-                >
-                  <Search className="w-4 h-4" />
-                  Explore
-                </Button>
-                <Button
-                  variant="glass"
-                  size="lg"
-                  className="gap-2 rounded-xl"
-                  onClick={() => navigate("/donate")}
-                >
-                  <Heart className="w-4 h-4" />
-                  Donate
-                </Button>
-                <Button
-                  variant="glass"
-                  size="lg"
-                  className="gap-2 rounded-xl hidden md:inline-flex"
-                  onClick={() => navigate("/tv")}
-                >
-                  <Tv className="w-4 h-4" />
-                  TV Mode
-                </Button>
-              </div>
-            </div>
-          </div>
-        </section>
+        <HomeHeroCarousel />
 
         <CategoryNav 
           activeCategory={activeCategory} 

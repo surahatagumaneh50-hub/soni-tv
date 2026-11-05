@@ -893,6 +893,42 @@ export type Database = {
         }
         Relationships: []
       }
+      home_hero_slides: {
+        Row: {
+          button_label: string | null
+          created_at: string
+          enabled: boolean
+          id: string
+          image_url: string
+          link_url: string | null
+          sort_order: number
+          subtitle: string | null
+          title: string | null
+        }
+        Insert: {
+          button_label?: string | null
+          created_at?: string
+          enabled?: boolean
+          id?: string
+          image_url: string
+          link_url?: string | null
+          sort_order?: number
+          subtitle?: string | null
+          title?: string | null
+        }
+        Update: {
+          button_label?: string | null
+          created_at?: string
+          enabled?: boolean
+          id?: string
+          image_url?: string
+          link_url?: string | null
+          sort_order?: number
+          subtitle?: string | null
+          title?: string | null
+        }
+        Relationships: []
+      }
       islamic_events: {
         Row: {
           created_at: string

@@ -68,6 +68,7 @@ import AdBannerManagement from "./pages/admin/AdBannerManagement";
 import YouTubeManagement from "./pages/admin/YouTubeManagement";
 import DonationManagement from "./pages/admin/DonationManagement";
 import MusicSettings from "./pages/admin/MusicSettings";
+import HeroSlidesAdmin from "./pages/admin/HeroSlidesAdmin";
 import WebsiteManagement from "./pages/admin/WebsiteManagement";
 import BrowsePage from "./pages/BrowsePage";
 import TVPage from "./pages/TVPage";
@@ -165,6 +166,7 @@ const App = () => (
               <Route path="/admin/community" element={<AdminRoute><CommunityManagement /></AdminRoute>} />
               <Route path="/admin/youtube" element={<AdminRoute><YouTubeManagement /></AdminRoute>} />
               <Route path="/admin/websites" element={<AdminRoute><WebsiteManagement /></AdminRoute>} />
+              <Route path="/admin/hero" element={<AdminRoute><HeroSlidesAdmin /></AdminRoute>} />
               <Route path="/admin/music" element={<AdminRoute><MusicSettings /></AdminRoute>} />
               <Route path="/admin/donations" element={<AdminRoute><DonationManagement /></AdminRoute>} />
               

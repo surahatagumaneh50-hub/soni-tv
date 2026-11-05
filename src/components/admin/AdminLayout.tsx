@@ -17,6 +17,7 @@ interface AdminLayoutProps {
 
 const navItems = [
   { icon: LayoutDashboard, label: 'Dashboard', path: '/admin', roles: ['super_admin', 'content_admin', 'moderator', 'finance_admin'] },
+  { icon: Film, label: 'Hero Slides', path: '/admin/hero', roles: ['super_admin', 'content_admin'] },
   { icon: Film, label: 'Content', path: '/admin/content', roles: ['super_admin', 'content_admin', 'moderator'] },
   { icon: Globe, label: 'Community', path: '/admin/community', roles: ['super_admin', 'content_admin', 'moderator'] },
   { icon: BookOpen, label: 'Religion', path: '/admin/religion', roles: ['super_admin', 'content_admin'] },
