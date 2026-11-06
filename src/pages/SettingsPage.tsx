@@ -20,7 +20,7 @@ import { useMusicSettings } from "@/hooks/useMusicSettings";
 const SettingsPage = () => {
   const navigate = useNavigate();
   const { user } = useAuth();
-  const { theme, toggleTheme } = useTheme();
+  const { theme, toggleTheme, design, setDesign } = useTheme();
   const { language, setLanguage, t } = useLanguage();
   const { isEnabled, isSupported, requestPermission } = usePushNotifications();
   const [showLangPicker, setShowLangPicker] = useState(false);
@@ -128,6 +128,27 @@ const SettingsPage = () => {
         </div>
 
         <div className="space-y-6">
+          <div>
+            <h2 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider mb-2 px-1">Design</h2>
+            <div className="grid grid-cols-2 gap-3">
+              {([
+                { id: "classic", name: "Classic", sw: ["bg-[hsl(20_14%_8%)]", "bg-[hsl(18_75%_55%)]", "bg-[hsl(42_85%_55%)]"] },
+                { id: "modern", name: "Modern", sw: ["bg-[hsl(222_22%_6%)]", "bg-[hsl(199_89%_56%)]", "bg-[hsl(330_85%_64%)]"] },
+              ] as const).map((d) => (
+                <button
+                  key={d.id}
+                  onClick={() => { setDesign(d.id); toast.success(`${d.name} design selected`); }}
+                  className={`rounded-2xl border-2 p-3 text-left transition-colors bg-card ${design === d.id ? "border-primary" : "border-border"}`}
+                >
+                  <div className="flex gap-1.5 mb-3">
+                    {d.sw.map((c) => <span key={c} className={`h-8 flex-1 rounded-lg ${c}`} />)}
+                  </div>
+                  <span className="font-semibold text-foreground">{d.name}</span>
+                  <p className="text-xs text-muted-foreground">{d.id === "modern" ? "Clean & minimal" : "Original look"}</p>
+                </button>
+              ))}
+            </div>
+          </div>
           {settingsSections.map((section) => (
             <div key={section.title}>
               <h2 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider mb-2 px-1">
