@@ -16,6 +16,8 @@ import { InFeedAdBanner, interleaveAds } from "@/components/InFeedAdBanner";
 import { Footer } from "@/components/Footer";
 import { WebsitesRow } from "@/components/WebsitesRow";
 import { HomeHeroCarousel } from "@/components/HomeHeroCarousel";
+import { ModernHome } from "@/components/modern/ModernHome";
+import { useTheme } from "@/hooks/useTheme";
 
 interface VideoItem {
   id: string;
@@ -53,6 +55,7 @@ const Index = () => {
   const [loading, setLoading] = useState(true);
   const navigate = useNavigate();
   const { user } = useAuth();
+  const { design } = useTheme();
 
   useEffect(() => {
     fetchContent();
@@ -185,6 +188,10 @@ const Index = () => {
       default: return category.charAt(0).toUpperCase() + category.slice(1);
     }
   };
+
+  if (design === 'modern') {
+    return (<><ModernHome videos={videos} onOpen={(v) => handleVideoClick(v as VideoItem)} /><BottomNav /></>);
+  }
 
   return (
     <div className="min-h-screen bg-background pb-24">

@@ -4,6 +4,16 @@ import { cn } from "@/lib/utils";
 import { useLocation, useNavigate } from "react-router-dom";
 import { useState, useRef, useEffect } from "react";
 import { AdBanner } from "@/components/AdBanner";
+import { useTheme } from "@/hooks/useTheme";
+import { Heart, LayoutGrid, Tv } from "lucide-react";
+
+const modernItems = [
+  { id: "home", label: "Home", icon: Home, path: "/" },
+  { id: "live", label: "Live TV", icon: Tv, path: "/soni-live/watch" },
+  { id: "cats", label: "Categories", icon: LayoutGrid, path: "/search" },
+  { id: "fav", label: "Favorites", icon: Heart, path: "/favorites" },
+  { id: "settings", label: "Settings", icon: Settings, path: "/settings" },
+];
 
 const navItems = [
   { id: "home", label: "Home", icon: Home, path: "/" },
@@ -24,6 +34,7 @@ export function BottomNav() {
   const [moreOpen, setMoreOpen] = useState(false);
   const { settings: musicSettings } = useMusicSettings();
   const moreRef = useRef<HTMLDivElement>(null);
+  const { design } = useTheme();
 
   const isActive = (path: string) => {
     if (path === "/") return location.pathname === "/";
@@ -41,6 +52,24 @@ export function BottomNav() {
     if (moreOpen) document.addEventListener("mousedown", handleClickOutside);
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, [moreOpen]);
+
+  if (design === "modern") {
+    return (
+      <nav className="fixed bottom-3 left-3 right-3 z-50 safe-area-bottom">
+        <div className="mx-auto flex max-w-lg items-center justify-around rounded-3xl border border-border bg-card/80 px-2 py-2 shadow-2xl backdrop-blur-xl">
+          {modernItems.map((item) => {
+            const Icon = item.icon; const active = isActive(item.path);
+            return (
+              <button key={item.id} onClick={() => navigate(item.path)} className={cn("flex flex-1 flex-col items-center gap-1 rounded-2xl py-1.5 transition-all duration-300", active ? "text-accent" : "text-muted-foreground hover:text-foreground")}>
+                <span className={cn("rounded-xl p-1.5 transition-all", active && "bg-accent/15 scale-110")}><Icon className="h-5 w-5" /></span>
+                <span className="text-[10px] font-semibold">{item.label}</span>
+              </button>
+            );
+          })}
+        </div>
+      </nav>
+    );
+  }
 
   return (
     <nav className="fixed bottom-0 left-0 right-0 z-50 safe-area-bottom">
