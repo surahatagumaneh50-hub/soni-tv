@@ -1,3 +1,4 @@
+import { normalizeSections, displayOrder, isLinkActive, loadSetting, type SectionCfg, type SpecialLink } from "@/lib/homeLayout";
 import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Bell, Search, User, Play, Pause, Radio, Film, GraduationCap, Music, Moon, Tv, Compass } from "lucide-react";
@@ -55,6 +56,13 @@ export function ModernHome({ videos, onOpen }: { videos: ModernItem[]; onOpen: (
   const [radioUrl, setRadioUrl] = useState<string | null>(null);
   const [playing, setPlaying] = useState(false);
   const audio = useRef<HTMLAudioElement>(null);
+  const [layout, setLayout] = useState<SectionCfg[]>(normalizeSections(null));
+  const [links, setLinks] = useState<SpecialLink[]>([]);
+  useEffect(() => {
+    loadSetting("home_sections").then((v) => setLayout(normalizeSections(v)));
+    loadSetting<SpecialLink[]>("special_links").then((v) => Array.isArray(v) && setLinks(v));
+  }, []);
+  const specials = links.filter((l) => isLinkActive(l));
 
   useEffect(() => {
     (supabase as any).from("home_hero_slides").select("*").eq("enabled", true).order("sort_order").then(({ data }: any) => data?.length && setSlides(data));
@@ -78,6 +86,128 @@ export function ModernHome({ videos, onOpen }: { videos: ModernItem[]; onOpen: (
     if (playing) { a.pause(); setPlaying(false); } else { a.play().then(() => setPlaying(true)).catch(() => setPlaying(false)); }
   };
   const go = (url?: string | null) => { if (!url) return; /^https?:\/\//.test(url) ? window.open(url, "_blank", "noopener") : navigate(url); };
+
+  const sectionEls: Record<string, import("react").ReactNode> = {
+    special: specials.length > 0 ? (
+        <section className="mt-7 flex snap-x gap-3 overflow-x-auto px-4 pb-1 md:px-6 scrollbar-hide">
+          {specials.map((l) => (
+            <button key={l.id} onClick={() => go(l.url)} className="relative min-w-[85%] md:min-w-[420px] snap-start overflow-hidden rounded-3xl bg-gradient-to-br from-[hsl(var(--brand-pink))] to-[hsl(var(--brand-electric))] p-5 text-left shadow-lg">
+              {l.image_url && <img src={l.image_url} alt="" className="absolute inset-0 h-full w-full object-cover opacity-40" />}
+              <div className="relative">
+                <span className="rounded-full bg-background/30 px-2 py-0.5 text-[10px] font-bold uppercase tracking-widest backdrop-blur">Special</span>
+                <p className="mt-2 text-xl font-extrabold">{l.title}</p>
+                {l.text && <p className="mt-1 text-sm text-foreground/90">{l.text}</p>}
+                <span className="mt-3 inline-block rounded-full bg-foreground px-4 py-2 text-xs font-bold text-background">{l.button_label || "Open"}</span>
+              </div>
+            </button>
+          ))}
+        </section>
+      ) : null,
+    categories: (<>
+      {/* Categories */}
+      <section className="mt-6 grid grid-cols-5 gap-2 px-4 md:px-6 md:gap-4">
+        {CATS.map(({ label, icon: I, path, grad }) => (
+          <button key={label} onClick={() => navigate(path)} className="group flex flex-col items-center gap-2 active:scale-95 transition">
+            <span className={cn("flex h-14 w-14 md:h-20 md:w-full items-center justify-center rounded-2xl bg-gradient-to-br shadow-lg transition group-hover:-translate-y-1", grad)}>
+              <I className="h-6 w-6 text-accent-foreground" />
+            </span>
+            <span className="text-[11px] md:text-sm font-semibold">{label}</span>
+          </button>
+        ))}
+      </section>
+
+      </>),
+    live: (<>
+      {/* Live TV */}
+      <section className="mt-7 px-4 md:px-6">
+        <button onClick={() => navigate("/soni-live/watch")} className="group relative block w-full overflow-hidden rounded-3xl text-left ring-1 ring-border/50">
+          <div className="aspect-video md:aspect-[21/8] bg-muted">
+            {(settings?.thumbnail_url || heroImg) && <img src={settings?.thumbnail_url || heroImg} alt="Soninke TV Live" className="h-full w-full object-cover transition duration-700 group-hover:scale-105" />}
+          </div>
+          <div className="absolute inset-0 bg-gradient-to-t from-background via-background/30 to-transparent" />
+          <div className="absolute left-3 top-3 flex gap-2">
+            <span className={cn("flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-bold", isLive ? "bg-destructive text-destructive-foreground" : "bg-secondary text-muted-foreground")}>
+              <span className={cn("h-1.5 w-1.5 rounded-full bg-current", isLive && "animate-pulse")} /> {isLive ? "LIVE" : "OFFLINE"}
+            </span>
+            <span className="rounded-full bg-background/70 px-2.5 py-1 text-[11px] font-bold backdrop-blur">HD</span>
+          </div>
+          <span className="absolute left-1/2 top-1/2 flex h-16 w-16 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-primary/90 text-primary-foreground shadow-[var(--shadow-glow)] transition group-hover:scale-110">
+            <Play className="h-7 w-7 fill-current" />
+          </span>
+          <div className="absolute bottom-0 p-4">
+            <p className="text-xs font-semibold text-primary">Soninke TV Live</p>
+            <p className="text-lg font-bold">{settings?.title || "Soninke TV Live"}</p>
+            <p className="text-xs text-muted-foreground">{isLive ? "Broadcasting now" : "Currently offline — check back soon"}</p>
+          </div>
+        </button>
+      </section>
+
+      </>),
+    popular: (<>
+      <Row title="Popular Programs" items={videos.filter((v) => ["community", "culture", "education", "histories"].includes(v.category.toLowerCase()))} onOpen={onOpen} wide />
+
+      </>),
+    radio: (<>
+      {/* Radio */}
+      <section className="mt-7 px-4 md:px-6">
+        <div className="relative overflow-hidden rounded-3xl bg-gradient-to-r from-[hsl(var(--brand-electric))] via-[hsl(var(--brand-navy-2))] to-[hsl(var(--brand-pink))] p-5">
+          <div className="flex items-center gap-4">
+            <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-background/20 backdrop-blur"><Radio className="h-7 w-7" /></span>
+            <div className="min-w-0 flex-1">
+              <p className="text-lg font-extrabold">Listen to Soninke Radio</p>
+              <p className="text-xs text-foreground/80">Music • News • More</p>
+              <p className="mt-1 text-[11px] font-semibold">{radioUrl ? (playing ? "● Listening now" : "Ready to play") : "Open music to listen"}</p>
+            </div>
+            <button aria-label={playing ? "Pause radio" : "Play radio"} onClick={toggleRadio} className="flex h-12 w-12 items-center justify-center rounded-full bg-foreground text-background transition hover:scale-110">
+              {playing ? <Pause className="h-5 w-5 fill-current" /> : <Play className="h-5 w-5 fill-current" />}
+            </button>
+          </div>
+          {radioUrl && <audio ref={audio} src={radioUrl} preload="none" onPause={() => setPlaying(false)} />}
+        </div>
+      </section>
+
+      </>),
+    ad1: (<>
+      <div className="px-4 md:px-6 mt-6"><InFeedAdBanner index={0} screen="home" /></div>
+
+      </>),
+    movies: (<>
+      <Row title="Featured Movies" items={by("movies")} onOpen={onOpen} />
+      </>),
+    recent: (<>
+      <Row title="Recently Added" items={videos.filter((v) => v.isNew).concat(videos).slice(0, 20)} onOpen={onOpen} wide />
+      </>),
+    music: (<>
+      <Row title="Music Videos" items={by("music")} onOpen={onOpen} wide />
+
+      </>),
+    religion: (<>
+      {/* Religion */}
+      {religion.length > 0 && (
+        <section className="mt-8 mx-4 md:mx-6 rounded-3xl border border-border/60 bg-card/60 pb-4">
+          <div className="flex items-center justify-between px-4 pt-4">
+            <div>
+              <h2 className="text-lg font-bold flex items-center gap-2"><Moon className="h-5 w-5 text-primary" /> Islamic Content</h2>
+              <p className="text-xs text-muted-foreground">Quran • Lectures • Education • Nasheeds</p>
+            </div>
+            <button onClick={() => navigate("/religion")} className="text-xs font-semibold text-primary">See all</button>
+          </div>
+          <div className="-mx-0"><Row title="" items={religion} onOpen={onOpen} wide /></div>
+        </section>
+      )}
+
+      </>),
+    ad2: (<>
+      <div className="px-4 md:px-6 mt-6"><InFeedAdBanner index={1} screen="home" /></div>
+      </>),
+    culture: (<>
+      <Row title="Culture & Heritage" items={by("culture")} onOpen={onOpen} />
+      </>),
+    kids: (<>
+      <Row title="Kids" items={by("kids")} onOpen={onOpen} />
+
+      </>),
+  };
 
   return (
     <div className="min-h-screen bg-background pb-28 modern-pattern">
@@ -128,85 +258,7 @@ export function ModernHome({ videos, onOpen }: { videos: ModernItem[]; onOpen: (
         </div>
       </section>
 
-      {/* Categories */}
-      <section className="mt-6 grid grid-cols-5 gap-2 px-4 md:px-6 md:gap-4">
-        {CATS.map(({ label, icon: I, path, grad }) => (
-          <button key={label} onClick={() => navigate(path)} className="group flex flex-col items-center gap-2 active:scale-95 transition">
-            <span className={cn("flex h-14 w-14 md:h-20 md:w-full items-center justify-center rounded-2xl bg-gradient-to-br shadow-lg transition group-hover:-translate-y-1", grad)}>
-              <I className="h-6 w-6 text-accent-foreground" />
-            </span>
-            <span className="text-[11px] md:text-sm font-semibold">{label}</span>
-          </button>
-        ))}
-      </section>
-
-      {/* Live TV */}
-      <section className="mt-7 px-4 md:px-6">
-        <button onClick={() => navigate("/soni-live/watch")} className="group relative block w-full overflow-hidden rounded-3xl text-left ring-1 ring-border/50">
-          <div className="aspect-video md:aspect-[21/8] bg-muted">
-            {(settings?.thumbnail_url || heroImg) && <img src={settings?.thumbnail_url || heroImg} alt="Soninke TV Live" className="h-full w-full object-cover transition duration-700 group-hover:scale-105" />}
-          </div>
-          <div className="absolute inset-0 bg-gradient-to-t from-background via-background/30 to-transparent" />
-          <div className="absolute left-3 top-3 flex gap-2">
-            <span className={cn("flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-bold", isLive ? "bg-destructive text-destructive-foreground" : "bg-secondary text-muted-foreground")}>
-              <span className={cn("h-1.5 w-1.5 rounded-full bg-current", isLive && "animate-pulse")} /> {isLive ? "LIVE" : "OFFLINE"}
-            </span>
-            <span className="rounded-full bg-background/70 px-2.5 py-1 text-[11px] font-bold backdrop-blur">HD</span>
-          </div>
-          <span className="absolute left-1/2 top-1/2 flex h-16 w-16 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-primary/90 text-primary-foreground shadow-[var(--shadow-glow)] transition group-hover:scale-110">
-            <Play className="h-7 w-7 fill-current" />
-          </span>
-          <div className="absolute bottom-0 p-4">
-            <p className="text-xs font-semibold text-primary">Soninke TV Live</p>
-            <p className="text-lg font-bold">{settings?.title || "Soninke TV Live"}</p>
-            <p className="text-xs text-muted-foreground">{isLive ? "Broadcasting now" : "Currently offline — check back soon"}</p>
-          </div>
-        </button>
-      </section>
-
-      <Row title="Popular Programs" items={videos.filter((v) => ["community", "culture", "education", "histories"].includes(v.category.toLowerCase()))} onOpen={onOpen} wide />
-
-      {/* Radio */}
-      <section className="mt-7 px-4 md:px-6">
-        <div className="relative overflow-hidden rounded-3xl bg-gradient-to-r from-[hsl(var(--brand-electric))] via-[hsl(var(--brand-navy-2))] to-[hsl(var(--brand-pink))] p-5">
-          <div className="flex items-center gap-4">
-            <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-background/20 backdrop-blur"><Radio className="h-7 w-7" /></span>
-            <div className="min-w-0 flex-1">
-              <p className="text-lg font-extrabold">Listen to Soninke Radio</p>
-              <p className="text-xs text-foreground/80">Music • News • More</p>
-              <p className="mt-1 text-[11px] font-semibold">{radioUrl ? (playing ? "● Listening now" : "Ready to play") : "Open music to listen"}</p>
-            </div>
-            <button aria-label={playing ? "Pause radio" : "Play radio"} onClick={toggleRadio} className="flex h-12 w-12 items-center justify-center rounded-full bg-foreground text-background transition hover:scale-110">
-              {playing ? <Pause className="h-5 w-5 fill-current" /> : <Play className="h-5 w-5 fill-current" />}
-            </button>
-          </div>
-          {radioUrl && <audio ref={audio} src={radioUrl} preload="none" onPause={() => setPlaying(false)} />}
-        </div>
-      </section>
-
-      <div className="px-4 md:px-6 mt-6"><InFeedAdBanner index={0} screen="home" /></div>
-
-      <Row title="Featured Movies" items={by("movies")} onOpen={onOpen} />
-      <Row title="Recently Added" items={videos.filter((v) => v.isNew).concat(videos).slice(0, 20)} onOpen={onOpen} wide />
-      <Row title="Music Videos" items={by("music")} onOpen={onOpen} wide />
-
-      {/* Religion */}
-      {religion.length > 0 && (
-        <section className="mt-8 mx-4 md:mx-6 rounded-3xl border border-border/60 bg-card/60 pb-4">
-          <div className="flex items-center justify-between px-4 pt-4">
-            <div>
-              <h2 className="text-lg font-bold flex items-center gap-2"><Moon className="h-5 w-5 text-primary" /> Islamic Content</h2>
-              <p className="text-xs text-muted-foreground">Quran • Lectures • Education • Nasheeds</p>
-            </div>
-            <button onClick={() => navigate("/religion")} className="text-xs font-semibold text-primary">See all</button>
-          </div>
-          <div className="-mx-0"><Row title="" items={religion} onOpen={onOpen} wide /></div>
-        </section>
-      )}
-
-      <div className="px-4 md:px-6 mt-6"><InFeedAdBanner index={1} screen="home" /></div>
-      <Row title="Culture & Heritage" items={by("culture")} onOpen={onOpen} />
-      <Row title="Kids" items={by("kids")} onOpen={onOpen} />
+      {displayOrder(layout).map((c) => sectionEls[c.id] ? <div key={c.id}>{sectionEls[c.id]}</div> : null)}
 
       <footer className="mt-10 px-4 text-center text-xs text-muted-foreground">
         <p className="font-semibold text-foreground">SONI TV – Your Culture, Your Stories.</p>
