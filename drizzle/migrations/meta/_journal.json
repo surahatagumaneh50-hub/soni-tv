@@ -36,6 +36,13 @@
       "when": 1796226210818,
       "tag": "0004_tighten_follows_likes_sync",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1796374931776,
+      "tag": "0005_push_prefs_and_privacy",
+      "breakpoints": true
     }
   ]
 }

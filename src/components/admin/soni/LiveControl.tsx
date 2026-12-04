@@ -86,7 +86,7 @@ export const LiveControl = () => {
     if (!(await save({ status: "starting", enabled: true, mode: "stream" }))) { setBusy(false); return; }
     const ok = await testStream(url, setChecks);
     await db.from("tv_live_settings").update({ status: ok ? "live" : "error", updated_at: new Date().toISOString() }).eq("id", 1);
-    if (ok) { await logActivity("Started Live", "tv_live", null, { url }); toast({ title: "You are LIVE" }); sendPush("🔴 SONI TV is LIVE", form.title || "Watch now", "/soni-live/watch"); }
+    if (ok) { await logActivity("Started Live", "tv_live", null, { url }); toast({ title: "You are LIVE" }); sendPush("🔴 SONI TV is LIVE", form.title || "Watch now", "/soni-live/watch", "live"); }
     else toast({ title: "Stream could not be played — not set live", description: "Check the results below.", variant: "destructive" });
     await load(); setBusy(false);
   };

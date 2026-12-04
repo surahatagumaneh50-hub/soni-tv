@@ -38,8 +38,29 @@ export async function enablePush(): Promise<PushResult> {
 }
 
 /** Admin only: sends a pop-up to every subscribed phone/browser. */
-export async function sendPush(title: string, body: string, url = "/") {
-  const { data, error } = await supabase.functions.invoke("send-push", { body: { title, body, url } });
+export async function sendPush(title: string, body: string, url = "/", category: "live" | "announcements" = "announcements") {
+  const { data, error } = await supabase.functions.invoke("send-push", { body: { title, body, url, category } });
   if (error) console.error("send-push failed", error);
   return { data, error };
+}
+
+export type PushPrefs = { notify_live: boolean; notify_announcements: boolean; quiet_start: number | null; quiet_end: number | null; timezone: string };
+
+/** Endpoint of this device's subscription, or null when not subscribed. */
+export async function currentEndpoint(): Promise<string | null> {
+  if (!pushSupported()) return null;
+  const reg = await navigator.serviceWorker.getRegistration("/push/");
+  const sub = await reg?.pushManager.getSubscription();
+  return sub?.endpoint ?? null;
+}
+
+export async function getPushPrefs(endpoint: string): Promise<PushPrefs | null> {
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const { data } = await (supabase as any).rpc("get_push_preferences", { _endpoint: endpoint });
+  return (data?.[0] as PushPrefs) ?? null;
+}
+
+export async function savePushPrefs(endpoint: string, p: PushPrefs) {
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  return (supabase as any).rpc("set_push_preferences", { _endpoint: endpoint, _notify_live: p.notify_live, _notify_announcements: p.notify_announcements, _quiet_start: p.quiet_start, _quiet_end: p.quiet_end, _timezone: p.timezone });
 }

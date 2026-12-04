@@ -1431,7 +1431,12 @@ export type Database = {
           created_at: string
           endpoint: string
           id: string
+          notify_announcements: boolean
+          notify_live: boolean
           p256dh: string
+          quiet_end: number | null
+          quiet_start: number | null
+          timezone: string
           user_id: string | null
         }
         ComputedFields: never
@@ -1440,7 +1445,12 @@ export type Database = {
           created_at?: string
           endpoint: string
           id?: string
+          notify_announcements?: boolean
+          notify_live?: boolean
           p256dh: string
+          quiet_end?: number | null
+          quiet_start?: number | null
+          timezone?: string
           user_id?: string | null
         }
         Update: {
@@ -1448,7 +1458,12 @@ export type Database = {
           created_at?: string
           endpoint?: string
           id?: string
+          notify_announcements?: boolean
+          notify_live?: boolean
           p256dh?: string
+          quiet_end?: number | null
+          quiet_start?: number | null
+          timezone?: string
           user_id?: string | null
         }
         Relationships: []
@@ -2601,6 +2616,16 @@ export type Database = {
           username: string
         }[]
       }
+      get_push_preferences: {
+        Args: { _endpoint: string }
+        Returns: {
+          notify_announcements: boolean
+          notify_live: boolean
+          quiet_end: number
+          quiet_start: number
+          timezone: string
+        }[]
+      }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
@@ -2625,6 +2650,17 @@ export type Database = {
           is_donor: boolean
           username: string
         }[]
+      }
+      set_push_preferences: {
+        Args: {
+          _endpoint: string
+          _notify_announcements: boolean
+          _notify_live: boolean
+          _quiet_end: number
+          _quiet_start: number
+          _timezone: string
+        }
+        Returns: boolean
       }
       tv_can: { Args: { _area: string; _uid: string }; Returns: boolean }
       username_available: { Args: { _username: string }; Returns: boolean }

@@ -57,7 +57,7 @@ export const PlaylistAdmin = () => {
     const { error } = await db.from("tv_live_settings").update({ mode: "playlist", status: "live", enabled: true, playlist_started_at: now, updated_at: now }).eq("id", 1);
     if (error) return toast({ title: "Could not start", description: error.message, variant: "destructive" });
     await logActivity("Started Playlist Channel", "tv_live");
-    sendPush("🔴 SONI TV is LIVE", s?.title || "Watch now", "/soni-live/watch");
+    sendPush("🔴 SONI TV is LIVE", s?.title || "Watch now", "/soni-live/watch", "live");
     toast({ title: "Channel is LIVE — videos play one after another" }); load();
   };
   const stop = async () => {

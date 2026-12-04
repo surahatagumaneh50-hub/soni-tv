@@ -9,6 +9,7 @@ import { useNavigate } from "react-router-dom";
 import { useState, useEffect } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
+import { PushPreferences } from "@/components/notifications/PushPreferences";
 
 interface Notification {
   id: string;
@@ -167,6 +168,8 @@ const NotificationsPage = () => {
             </div>
           </div>
         )}
+
+        {isSupported && isEnabled && <div className="mb-4"><PushPreferences /></div>}
 
         {loading ? (
           <div className="flex justify-center py-12">
