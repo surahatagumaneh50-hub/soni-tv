@@ -18,6 +18,8 @@ import { WebsitesRow } from "@/components/WebsitesRow";
 import { HomeHeroCarousel } from "@/components/HomeHeroCarousel";
 import { ModernHome } from "@/components/modern/ModernHome";
 import { useTheme } from "@/hooks/useTheme";
+import { YouTubeLayout } from "@/components/youtube/YouTubeLayout";
+import { YouTubeHome } from "@/components/youtube/YouTubeHome";
 
 interface VideoItem {
   id: string;
@@ -188,6 +190,14 @@ const Index = () => {
       default: return category.charAt(0).toUpperCase() + category.slice(1);
     }
   };
+
+  if (design === 'youtube') {
+    return (
+      <YouTubeLayout>
+        <YouTubeHome videos={videos} liveStreams={liveStreams} loading={loading} onOpen={(video) => handleVideoClick(video as VideoItem)} />
+      </YouTubeLayout>
+    );
+  }
 
   if (design === 'modern') {
     return (<><ModernHome videos={videos} onOpen={(v) => handleVideoClick(v as VideoItem)} /><BottomNav /></>);

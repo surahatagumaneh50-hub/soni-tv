@@ -130,10 +130,11 @@ const SettingsPage = () => {
         <div className="space-y-6">
           <div>
             <h2 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider mb-2 px-1">Design</h2>
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
               {([
-                { id: "classic", name: "Classic", sw: ["bg-[hsl(20_14%_8%)]", "bg-[hsl(18_75%_55%)]", "bg-[hsl(42_85%_55%)]"] },
-                { id: "modern", name: "Modern", sw: ["bg-[hsl(222_22%_6%)]", "bg-[hsl(199_89%_56%)]", "bg-[hsl(330_85%_64%)]"] },
+                { id: "classic", name: "Classic", description: "Original look", sw: ["bg-[hsl(20_14%_8%)]", "bg-[hsl(18_75%_55%)]", "bg-[hsl(42_85%_55%)]"] },
+                { id: "modern", name: "Modern", description: "Clean & minimal", sw: ["bg-[hsl(222_22%_6%)]", "bg-[hsl(199_89%_56%)]", "bg-[hsl(330_85%_64%)]"] },
+                { id: "youtube", name: "YouTube Style", description: "Video-first layout", sw: ["bg-secondary", "bg-destructive", "bg-foreground"] },
               ] as const).map((d) => (
                 <button
                   key={d.id}
@@ -144,7 +145,7 @@ const SettingsPage = () => {
                     {d.sw.map((c) => <span key={c} className={`h-8 flex-1 rounded-lg ${c}`} />)}
                   </div>
                   <span className="font-semibold text-foreground">{d.name}</span>
-                  <p className="text-xs text-muted-foreground">{d.id === "modern" ? "Clean & minimal" : "Original look"}</p>
+                  <p className="text-xs text-muted-foreground">{d.description}</p>
                 </button>
               ))}
             </div>

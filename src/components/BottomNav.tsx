@@ -6,6 +6,7 @@ import { useState, useRef, useEffect } from "react";
 import { AdBanner } from "@/components/AdBanner";
 import { useTheme } from "@/hooks/useTheme";
 import { Heart, LayoutGrid, Tv } from "lucide-react";
+import { YouTubeMobileNav } from "@/components/youtube/YouTubeMobileNav";
 
 const modernItems = [
   { id: "home", label: "Home", icon: Home, path: "/" },
@@ -52,6 +53,8 @@ export function BottomNav() {
     if (moreOpen) document.addEventListener("mousedown", handleClickOutside);
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, [moreOpen]);
+
+  if (design === "youtube") return <YouTubeMobileNav />;
 
   if (design === "modern") {
     return (

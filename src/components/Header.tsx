@@ -5,12 +5,17 @@ import { useAuth } from "@/hooks/useAuth";
 import { Link, useNavigate } from "react-router-dom";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { useAppLogo } from "@/hooks/useAppLogo";
+import { useTheme } from "@/hooks/useTheme";
+import { YouTubeHeader } from "@/components/youtube/YouTubeHeader";
 
 export function Header() {
   const { isAdmin } = useAdmin();
   const { user, profile } = useAuth();
   const navigate = useNavigate();
   const logoUrl = useAppLogo();
+  const { design } = useTheme();
+
+  if (design === "youtube") return <YouTubeHeader />;
 
   return (
     <header className="fixed top-0 left-0 right-0 z-50 bg-gradient-to-b from-background via-background/80 to-transparent">

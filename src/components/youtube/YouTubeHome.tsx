@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Film, Play } from "lucide-react";
 import type { Video } from "@/data/mockContent";
@@ -28,6 +28,7 @@ interface YouTubeHomeProps {
 
 export function YouTubeHome({ videos, liveStreams, loading, onOpen }: YouTubeHomeProps) {
   const [active, setActive] = useState("all");
+  const [visibleCount, setVisibleCount] = useState(24);
   const navigate = useNavigate();
   const { settings } = useLiveSettings();
   const isLive = settings?.status === "live";
@@ -37,6 +38,8 @@ export function YouTubeHome({ videos, liveStreams, loading, onOpen }: YouTubeHom
     if (active === "live") return liveStreams;
     return videos.filter((video) => video.category.toLowerCase() === active);
   }, [active, videos, liveStreams]);
+
+  useEffect(() => setVisibleCount(24), [active]);
 
   const showSoniLive = active === "all" || active === "live";
 
@@ -76,7 +79,7 @@ export function YouTubeHome({ videos, liveStreams, loading, onOpen }: YouTubeHom
             ))}
           </div>
         ) : (
-          <div className="grid grid-cols-1 gap-x-4 gap-y-8 sm:grid-cols-2 lg:grid-cols-3 2xl查尔斯:grid-cols-4">
+          <div className="grid grid-cols-1 gap-x-4 gap-y-8 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
             {showSoniLive && (
               <button type="button" onClick={() => navigate("/soni-live/watch")} className="group text-left">
                 <div className="relative aspect-video overflow-hidden bg-secondary sm:rounded-xl">
@@ -100,11 +103,19 @@ export function YouTubeHome({ videos, liveStreams, loading, onOpen }: YouTubeHom
               </button>
             )}
 
-            {filtered.map((video) => (
+            {filtered.slice(0, visibleCount).map((video) => (
               <div key={video.id} className="youtube-video-card sm:px-0">
                 <VideoCard video={video} variant="youtube" onClick={() => onOpen(video)} />
               </div>
             ))}
+          </div>
+        )}
+
+        {!loading && visibleCount < filtered.length && (
+          <div className="flex justify-center px-4 py-8">
+            <button type="button" onClick={() => setVisibleCount((count) => count + 24)} className="rounded-full bg-secondary px-6 py-2.5 text-sm font-medium transition-colors hover:bg-muted">
+              Load more videos
+            </button>
           </div>
         )}
 

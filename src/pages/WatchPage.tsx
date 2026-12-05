@@ -11,6 +11,9 @@ import { usePlayQueue } from "@/hooks/usePlayQueue";
 import { toast } from "sonner";
 import VideoComments from "@/components/VideoComments";
 import { ChannelFollowBar } from "@/components/channel/ChannelFollowBar";
+import { useTheme } from "@/hooks/useTheme";
+import { YouTubeLayout } from "@/components/youtube/YouTubeLayout";
+import { YouTubeWatchView } from "@/components/youtube/YouTubeWatchView";
 
 interface Video {
   id: string;
@@ -45,6 +48,7 @@ const WatchPage = () => {
   const { id } = useParams();
   const navigate = useNavigate();
   const { user } = useAuth();
+  const { design } = useTheme();
   const [video, setVideo] = useState<Video | null>(null);
   const [loading, setLoading] = useState(true);
   const [relatedVideos, setRelatedVideos] = useState<Video[]>([]);
@@ -137,7 +141,7 @@ const WatchPage = () => {
 
           if (related) {
             setRelatedVideos(related.map((r: any) => ({
-              id: r.id,
+              id: `yt-${r.youtube_video_id}`,
               title: r.title,
               thumbnail_url: r.thumbnail_url,
               duration: r.duration,
@@ -278,6 +282,21 @@ const WatchPage = () => {
   const videoUrl = video.video_url || '';
   const isYouTube = isYouTubeUrl(videoUrl);
   const youtubeId = isYouTube ? getYouTubeVideoId(videoUrl) : null;
+
+  if (design === "youtube") {
+    return (
+      <YouTubeLayout>
+        <YouTubeWatchView
+          video={video}
+          relatedVideos={relatedVideos}
+          routeId={id || video.id}
+          onMinimize={handleMinimize}
+          iframeRef={iframeRef}
+          registerYouTubeListener={registerYouTubeListener}
+        />
+      </YouTubeLayout>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-background pb-8">

@@ -1,7 +1,7 @@
 import { createContext, useContext, useEffect, useState, ReactNode } from "react";
 
 type Theme = "dark" | "light";
-export type Design = "classic" | "modern";
+export type Design = "classic" | "modern" | "youtube";
 
 interface ThemeContextType {
   theme: Theme;
@@ -18,9 +18,10 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
     const stored = localStorage.getItem("sonitv-theme");
     return (stored === "light" || stored === "dark") ? stored : "dark";
   });
-  const [design, setDesignState] = useState<Design>(() =>
-    localStorage.getItem("sonitv-design") === "modern" ? "modern" : "classic"
-  );
+  const [design, setDesignState] = useState<Design>(() => {
+    const stored = localStorage.getItem("sonitv-design");
+    return stored === "modern" || stored === "youtube" ? stored : "classic";
+  });
 
   useEffect(() => {
     localStorage.setItem("sonitv-theme", theme);
@@ -30,6 +31,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     localStorage.setItem("sonitv-design", design);
     document.documentElement.classList.toggle("design-modern", design === "modern");
+    document.documentElement.classList.toggle("design-youtube", design === "youtube");
   }, [design]);
 
   const toggleTheme = () => setThemeState((prev) => (prev === "dark" ? "light" : "dark"));

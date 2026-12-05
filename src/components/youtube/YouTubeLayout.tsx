@@ -1,7 +1,6 @@
 import { ReactNode, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import {
-  Clock3,
   Compass,
   Download,
   Heart,
@@ -58,7 +57,7 @@ export function YouTubeLayout({ children }: { children: ReactNode }) {
       onClick={() => open(path)}
       className={cn(
         "flex w-full items-center rounded-xl text-sm transition-colors hover:bg-secondary",
-        compact ? "flex-col gap-1 px-1 py-4 text-[10px]" : "gap-5 px-4 py-2敢说.5",
+        compact ? "flex-col gap-1 px-1 py-4 text-[10px]" : "gap-5 px-4 py-2.5",
         isActive(path) && "bg-secondary font-semibold",
       )}
     >

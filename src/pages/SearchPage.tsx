@@ -9,6 +9,8 @@ import { Video } from '@/data/mockContent';
 import { BottomNav } from '@/components/BottomNav';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { usePlayQueue } from '@/hooks/usePlayQueue';
+import { useTheme } from '@/hooks/useTheme';
+import { YouTubeLayout } from '@/components/youtube/YouTubeLayout';
 
 type TabId = 'all' | 'videos' | 'music' | 'live' | 'channels' | 'playlists' | 'youtube';
 
@@ -27,6 +29,7 @@ const SearchPage = () => {
   const [searchParams, setSearchParams] = useSearchParams();
   const navigate = useNavigate();
   const { startQueue } = usePlayQueue();
+  const { design } = useTheme();
   const [query, setQuery] = useState(searchParams.get('q') || '');
   const [results, setResults] = useState<Video[]>([]);
   const [ytVideos, setYtVideos] = useState<YTItem[]>([]);
@@ -291,11 +294,11 @@ const SearchPage = () => {
     </button>
   );
 
-  return (
-    <div className="min-h-screen bg-background pb-24">
+  const page = (
+    <div className={`min-h-screen bg-background ${design === 'youtube' ? 'pb-8' : 'pb-24'}`}>
       {/* Search Header */}
-      <div className="sticky top-0 z-40 bg-background border-b border-border">
-        <form onSubmit={handleSearch} className="p-4">
+      <div className={`sticky z-30 bg-background border-b border-border ${design === 'youtube' ? 'top-14' : 'top-0'}`}>
+        <form onSubmit={handleSearch} className={`p-4 ${design === 'youtube' ? 'md:hidden' : ''}`}>
           <div className="relative">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-muted-foreground" />
             <Input
@@ -488,9 +491,11 @@ const SearchPage = () => {
         </DialogContent>
       </Dialog>
 
-      <BottomNav />
+      {design !== 'youtube' && <BottomNav />}
     </div>
   );
+
+  return design === 'youtube' ? <YouTubeLayout>{page}</YouTubeLayout> : page;
 };
 
 export default SearchPage;
