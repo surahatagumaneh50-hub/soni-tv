@@ -17,6 +17,7 @@ import WatchPage from "./pages/WatchPage";
 import LiveWatchPage from "./pages/LiveWatchPage";
 import MoviesPage from "./pages/MoviesPage";
 import LivePage from "./pages/LivePage";
+import LiveStudioPage from "./pages/LiveStudioPage";
 import SoniHomePage from "./pages/soni/SoniHomePage";
 import SoniWatchPage from "./pages/soni/SoniWatchPage";
 import SoniProgramsPage from "./pages/soni/SoniProgramsPage";
@@ -112,6 +113,7 @@ const App = () => (
               <Route path="/.lovable/oauth/consent" element={<OAuthConsent />} />
               <Route path="/search" element={<SearchPage />} />
               <Route path="/watch/:id" element={<WatchPage />} />
+              <Route path="/live/studio" element={<LiveStudioPage />} />
               <Route path="/live/:id" element={<LiveWatchPage />} />
               <Route path="/tv" element={<TVPage />} />
               <Route path="/tv/watch/:id" element={<TVWatchPage />} />

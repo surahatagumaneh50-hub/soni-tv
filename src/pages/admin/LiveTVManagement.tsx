@@ -20,6 +20,8 @@ interface LiveStream {
   viewer_count: number;
   scheduled_at: string | null;
   created_at: string;
+  owner_id: string | null;
+  approval_status: string;
 }
 
 const LiveTVManagement = () => {
@@ -73,8 +75,8 @@ const LiveTVManagement = () => {
       if (signErr || !data?.signedUrl) throw signErr || new Error('Could not generate logo URL');
       setForm((f) => ({ ...f, logo_url: data.signedUrl }));
       toast.success('Logo uploaded');
-    } catch (e: any) {
-      toast.error(e.message || 'Failed to upload logo');
+    } catch (e: unknown) {
+      toast.error(e instanceof Error ? e.message : 'Failed to upload logo');
     } finally {
       setUploadingLogo(false);
     }
@@ -127,14 +129,31 @@ const LiveTVManagement = () => {
     }
   };
 
+  const moderateStream = async (stream: LiveStream, approval: 'approved' | 'rejected') => {
+    const { error } = await supabase.from('live_streams').update({
+      approval_status: approval,
+      ...(approval === 'rejected' ? { status: 'offline', ended_at: new Date().toISOString(), last_publish_at: null } : {}),
+    }).eq('id', stream.id);
+    if (error) toast.error(error.message);
+    else {
+      toast.success(approval === 'approved' ? 'Broadcast approved. The creator can now go live.' : 'Broadcast rejected and taken offline.');
+      fetchStreams();
+    }
+  };
+
   const toggleStreamStatus = async (stream: LiveStream) => {
     const newStatus = stream.status === 'live' ? 'offline' : 'live';
+    if (stream.owner_id && newStatus === 'live') {
+      toast.error('The creator must connect their camera to start this broadcast.');
+      return;
+    }
     const { error } = await supabase
       .from('live_streams')
       .update({ 
         status: newStatus,
         started_at: newStatus === 'live' ? new Date().toISOString() : null,
         ended_at: newStatus === 'offline' ? new Date().toISOString() : null,
+        last_publish_at: null,
       })
       .eq('id', stream.id);
 
@@ -287,9 +306,13 @@ const LiveTVManagement = () => {
                 </div>
                 <div className="p-4">
                   <h3 className="font-semibold text-foreground line-clamp-1">{stream.title}</h3>
-                  <p className="text-sm text-muted-foreground mt-1">{stream.category}</p>
+                  <div className="mt-1 flex items-center gap-2">
+                    <p className="text-sm text-muted-foreground">{stream.owner_id ? 'Community live' : stream.category}</p>
+                    {stream.owner_id && <span className={`rounded-full px-2 py-0.5 text-[10px] font-semibold ${stream.approval_status === 'approved' ? 'bg-primary/10 text-primary' : stream.approval_status === 'rejected' ? 'bg-destructive/10 text-destructive' : 'bg-muted text-muted-foreground'}`}>{stream.approval_status}</span>}
+                  </div>
+                  {stream.owner_id && stream.approval_status === 'pending' && <div className="mt-3 flex gap-2"><Button size="sm" onClick={() => moderateStream(stream, 'approved')}>Approve</Button><Button size="sm" variant="outline" onClick={() => moderateStream(stream, 'rejected')}>Reject</Button></div>}
                   <div className="flex items-center gap-2 mt-4">
-                    <Button 
+                    {(!stream.owner_id || stream.status === 'live') && <Button 
                       size="sm"
                       variant={stream.status === 'live' ? 'destructive' : 'default'}
                       onClick={() => toggleStreamStatus(stream)}
@@ -305,7 +328,7 @@ const LiveTVManagement = () => {
                           Start
                         </>
                       )}
-                    </Button>
+                    </Button>}
                     <Button size="sm" variant="ghost" onClick={() => openEditModal(stream)}>
                       <Edit className="w-4 h-4" />
                     </Button>

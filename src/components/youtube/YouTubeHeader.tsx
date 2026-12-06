@@ -1,8 +1,9 @@
 import { FormEvent, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { Bell, Menu, Play, Plus, Search, User } from "lucide-react";
+import { Bell, Menu, Plus, Search, User } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { useAuth } from "@/hooks/useAuth";
+import { useAppLogo } from "@/hooks/useAppLogo";
 
 interface YouTubeHeaderProps {
   onMenu?: () => void;
@@ -11,6 +12,7 @@ interface YouTubeHeaderProps {
 export function YouTubeHeader({ onMenu }: YouTubeHeaderProps) {
   const navigate = useNavigate();
   const { user, profile } = useAuth();
+  const logoUrl = useAppLogo();
   const [query, setQuery] = useState("");
 
   const submitSearch = (event: FormEvent) => {
@@ -39,9 +41,7 @@ export function YouTubeHeader({ onMenu }: YouTubeHeaderProps) {
           className="flex shrink-0 items-center gap-1.5"
           aria-label="SONI TV home"
         >
-          <span className="flex h-7 w-10 items-center justify-center rounded-lg bg-primary text-primary-foreground">
-            <Play className="ml-0.5 h-4 w-4 fill-current" />
-          </span>
+          <img src={logoUrl} alt="" className="h-8 w-8 rounded-lg object-cover shadow-sm" />
           <span className="hidden text-lg font-bold tracking-tight min-[380px]:block">SONI TV</span>
         </button>
 
@@ -74,10 +74,10 @@ export function YouTubeHeader({ onMenu }: YouTubeHeaderProps) {
           </button>
           <button
             type="button"
-            onClick={() => navigate(user ? "/my-channel/uploads" : "/auth")}
+            onClick={() => navigate(user ? "/live/studio" : "/auth")}
             className="hidden h-10 items-center gap-2 rounded-full bg-secondary px-4 text-sm font-medium transition-colors hover:bg-muted sm:flex"
           >
-            <Plus className="h-5 w-5" /> Create
+            <Plus className="h-5 w-5" /> Go live
           </button>
           <button
             type="button"

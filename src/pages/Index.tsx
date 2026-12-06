@@ -20,6 +20,7 @@ import { ModernHome } from "@/components/modern/ModernHome";
 import { useTheme } from "@/hooks/useTheme";
 import { YouTubeLayout } from "@/components/youtube/YouTubeLayout";
 import { YouTubeHome } from "@/components/youtube/YouTubeHome";
+import { isViewerBroadcastLive } from "@/lib/publicLive";
 
 interface VideoItem {
   id: string;
@@ -90,7 +91,7 @@ const Index = () => {
     }
 
     if (ytRes.data) {
-      allVideos.push(...ytRes.data.map((v: any) => {
+      allVideos.push(...ytRes.data.map((v) => {
         const appCategory = YOUTUBE_TO_APP_CATEGORY[v.category] || v.category?.toLowerCase() || 'culture';
         return {
           id: `yt-${v.youtube_video_id}`,
@@ -110,7 +111,7 @@ const Index = () => {
     setVideos(allVideos);
 
     if (streamsRes.data) {
-      setLiveStreams(streamsRes.data.map(s => ({
+      setLiveStreams(streamsRes.data.filter((s) => s.owner_id ? isViewerBroadcastLive(s) : s.approval_status === 'approved').map(s => ({
         id: s.id,
         title: s.title,
         thumbnail: s.thumbnail_url || '',

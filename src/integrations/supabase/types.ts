@@ -1031,15 +1031,56 @@ export type Database = {
           },
         ]
       }
+      live_stream_credentials: {
+        Row: {
+          created_at: string
+          owner_id: string
+          stream_id: string
+          whip_url: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          owner_id: string
+          stream_id: string
+          whip_url: string
+        }
+        Update: {
+          created_at?: string
+          owner_id?: string
+          stream_id?: string
+          whip_url?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "live_stream_credentials_owner_id_fkey"
+            columns: ["owner_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "live_stream_credentials_stream_id_fkey"
+            columns: ["stream_id"]
+            isOneToOne: true
+            referencedRelation: "live_streams"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       live_streams: {
         Row: {
+          approval_status: string
           category: string | null
+          cloudflare_live_input_id: string | null
           created_at: string
           created_by: string | null
           description: string | null
           ended_at: string | null
           id: string
+          last_publish_at: string | null
           logo_url: string | null
+          owner_id: string | null
           scheduled_at: string | null
           started_at: string | null
           status: string | null
@@ -1051,13 +1092,17 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          approval_status?: string
           category?: string | null
+          cloudflare_live_input_id?: string | null
           created_at?: string
           created_by?: string | null
           description?: string | null
           ended_at?: string | null
           id?: string
+          last_publish_at?: string | null
           logo_url?: string | null
+          owner_id?: string | null
           scheduled_at?: string | null
           started_at?: string | null
           status?: string | null
@@ -1068,13 +1113,17 @@ export type Database = {
           viewer_count?: number | null
         }
         Update: {
+          approval_status?: string
           category?: string | null
+          cloudflare_live_input_id?: string | null
           created_at?: string
           created_by?: string | null
           description?: string | null
           ended_at?: string | null
           id?: string
+          last_publish_at?: string | null
           logo_url?: string | null
+          owner_id?: string | null
           scheduled_at?: string | null
           started_at?: string | null
           status?: string | null
@@ -1084,7 +1133,15 @@ export type Database = {
           updated_at?: string
           viewer_count?: number | null
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "live_streams_owner_id_fkey"
+            columns: ["owner_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       locations: {
         Row: {

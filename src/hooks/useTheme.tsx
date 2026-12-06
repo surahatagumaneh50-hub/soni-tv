@@ -1,4 +1,5 @@
 import { createContext, useContext, useEffect, useState, ReactNode } from "react";
+import { DesignOnboarding } from "@/components/DesignOnboarding";
 
 type Theme = "dark" | "light";
 export type Design = "classic" | "modern" | "youtube";
@@ -22,6 +23,17 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
     const stored = localStorage.getItem("sonitv-design");
     return stored === "modern" || stored === "youtube" ? stored : "classic";
   });
+  const [showDesignOnboarding, setShowDesignOnboarding] = useState(() => !localStorage.getItem("sonitv-design-previewed"));
+
+  const finishDesignChoice = (nextDesign: Design) => {
+    setDesignState(nextDesign);
+    localStorage.setItem("sonitv-design-previewed", "true");
+    setShowDesignOnboarding(false);
+  };
+  const dismissDesignOnboarding = () => {
+    localStorage.setItem("sonitv-design-previewed", "true");
+    setShowDesignOnboarding(false);
+  };
 
   useEffect(() => {
     localStorage.setItem("sonitv-theme", theme);
@@ -40,6 +52,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
   return (
     <ThemeContext.Provider value={{ theme, toggleTheme, setTheme, design, setDesign: setDesignState }}>
       {children}
+      {showDesignOnboarding && <DesignOnboarding design={design} onChoose={finishDesignChoice} onDismiss={dismissDesignOnboarding} />}
     </ThemeContext.Provider>
   );
 }
