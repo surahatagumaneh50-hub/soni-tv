@@ -143,6 +143,10 @@ const LiveStudioPage = () => {
       toast.error(await functionErrorMessage(error, data, "Could not create the broadcast."));
       return;
     }
+    if ((data as { notConfigured?: boolean } | null)?.notConfigured) {
+      toast.info((data as { error: string }).error);
+      return;
+    }
     const stream = (data as { stream?: StudioStream } | null)?.stream;
     if (stream) {
       setStreams((current) => [stream, ...current]);

@@ -51,7 +51,7 @@ Deno.serve(async (req) => {
       const cfToken = Deno.env.get("CLOUDFLARE_STREAM_API_TOKEN");
       const { data: settings } = await admin.from("tv_live_settings").select("cf_account_id").eq("id", 1).single();
       if (!cfToken || !settings?.cf_account_id) {
-        return json({ error: "Public live is not configured yet. An admin must add Cloudflare Stream in SONI TV LIVE → Cloudflare." }, 503);
+        return json({ error: "Public live is not configured yet. An admin must add Cloudflare Stream in SONI TV LIVE → Cloudflare.", notConfigured: true }, 200);
       }
 
       const cfResponse = await fetch(`https://api.cloudflare.com/client/v4/accounts/${settings.cf_account_id}/stream/live_inputs`, {
