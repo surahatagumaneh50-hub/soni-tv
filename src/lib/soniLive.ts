@@ -79,6 +79,11 @@ export const validateStreamUrl = (url: string): string | null => {
 };
 
 export const fetchLiveSettings = async (): Promise<LiveSettings | null> => {
+  const { data } = await db.rpc("get_public_live_settings").maybeSingle();
+  return data ? { ...data, cf_account_id: "", cf_live_input_id: "" } : null;
+};
+
+export const fetchAdminLiveSettings = async (): Promise<LiveSettings | null> => {
   const { data } = await db.from("tv_live_settings").select("*").eq("id", 1).maybeSingle();
   return data;
 };

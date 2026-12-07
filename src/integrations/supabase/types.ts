@@ -2649,6 +2649,22 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      get_public_live_settings: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          cf_playback_url: string
+          description: string
+          enabled: boolean
+          id: number
+          mode: string
+          playlist_started_at: string
+          status: string
+          stream_url: string
+          thumbnail_url: string
+          title: string
+          updated_at: string
+        }[]
+      }
       get_public_profile_by_username: {
         Args: { _username: string }
         Returns: {

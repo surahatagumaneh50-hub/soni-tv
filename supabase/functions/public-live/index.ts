@@ -116,6 +116,7 @@ Deno.serve(async (req) => {
     }
 
     if (action === "heartbeat") {
+      if (stream.approval_status !== "approved") return json({ error: "This broadcast is no longer approved." }, 403);
       const now = new Date().toISOString();
       const { error } = await admin.from("live_streams").update({ status: "live", last_publish_at: now }).eq("id", stream.id).eq("owner_id", auth.user.id).eq("status", "live");
       if (error) return json({ error: error.message }, 500);

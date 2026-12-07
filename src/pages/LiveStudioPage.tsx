@@ -24,6 +24,18 @@ interface StudioStream {
 
 const categories = ["Community", "Culture", "Education", "Music", "Religion", "News", "Other"];
 
+async function functionErrorMessage(error: unknown, data: unknown, fallback: string) {
+  if (data && typeof data === "object" && "error" in data && typeof data.error === "string") return data.error;
+  const response = (error as { context?: Response } | null)?.context;
+  if (response) {
+    try {
+      const body = await response.json();
+      if (body && typeof body.error === "string") return body.error;
+    } catch { /* Use the standard error below. */ }
+  }
+  return error instanceof Error ? error.message : fallback;
+}
+
 function waitForIce(pc: RTCPeerConnection) {
   if (pc.iceGatheringState === "complete") return Promise.resolve();
   return new Promise<void>((resolve) => {
@@ -110,7 +122,11 @@ const LiveStudioPage = () => {
         await stopPublishing(false);
         return;
       }
-      await supabase.functions.invoke("public-live", { body: { action: "heartbeat", streamId: selectedId } });
+      const { error } = await supabase.functions.invoke("public-live", { body: { action: "heartbeat", streamId: selectedId } });
+      if (error) {
+        toast.error("This broadcast was ended or is no longer approved.");
+        await stopPublishing(false);
+      }
     }, 30000);
     return () => window.clearInterval(heartbeat);
   }, [broadcasting, selectedId, stopPublishing]);
@@ -124,8 +140,7 @@ const LiveStudioPage = () => {
     const { data, error } = await supabase.functions.invoke("public-live", { body: { action: "create", ...form } });
     setBusy(false);
     if (error) {
-      const message = (data as { error?: string } | null)?.error || error.message;
-      toast.error(message);
+      toast.error(await functionErrorMessage(error, data, "Could not create the broadcast."));
       return;
     }
     const stream = (data as { stream?: StudioStream } | null)?.stream;
@@ -192,7 +207,7 @@ const LiveStudioPage = () => {
     if (broadcasting) await stopPublishing(false);
     const { data, error } = await supabase.functions.invoke("public-live", { body: { action: "delete", streamId: selected.id } });
     setBusy(false);
-    if (error) toast.error(data?.error || error.message);
+    if (error) toast.error(await functionErrorMessage(error, data, "Could not delete the broadcast."));
     else {
       toast.success("Broadcast deleted");
       setSelectedId(null);

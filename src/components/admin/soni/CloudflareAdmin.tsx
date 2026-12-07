@@ -3,12 +3,12 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { toast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
-import { db, fetchLiveSettings, logActivity, validateStreamUrl } from "@/lib/soniLive";
+import { db, fetchAdminLiveSettings, logActivity, validateStreamUrl } from "@/lib/soniLive";
 
 export const CloudflareAdmin = () => {
   const [f, setF] = useState({ cf_account_id: "", cf_live_input_id: "", cf_playback_url: "" });
   const [status, setStatus] = useState<string | null>(null);
-  useEffect(() => { fetchLiveSettings().then((s) => s && setF({ cf_account_id: s.cf_account_id, cf_live_input_id: s.cf_live_input_id, cf_playback_url: s.cf_playback_url })); }, []);
+  useEffect(() => { fetchAdminLiveSettings().then((s) => s && setF({ cf_account_id: s.cf_account_id, cf_live_input_id: s.cf_live_input_id, cf_playback_url: s.cf_playback_url })); }, []);
 
   const save = async () => {
     if (f.cf_playback_url && validateStreamUrl(f.cf_playback_url)) return toast({ title: validateStreamUrl(f.cf_playback_url)!, variant: "destructive" });

@@ -154,6 +154,7 @@ const LiveTVManagement = () => {
         started_at: newStatus === 'live' ? new Date().toISOString() : null,
         ended_at: newStatus === 'offline' ? new Date().toISOString() : null,
         last_publish_at: null,
+        ...(stream.owner_id && newStatus === 'offline' ? { approval_status: 'rejected' } : {}),
       })
       .eq('id', stream.id);
 
