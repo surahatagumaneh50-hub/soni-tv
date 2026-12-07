@@ -1,4 +1,5 @@
-import { normalizeSections, displayOrder, isLinkActive, loadSetting, type SectionCfg, type SpecialLink } from "@/lib/homeLayout";
+import { normalizeSections, displayOrder, isLinkActive, loadSetting, sanitizeCustom, customKey, type SectionCfg, type SpecialLink, type CustomSection } from "@/lib/homeLayout";
+import { CustomSectionView } from "@/components/home/CustomSectionView";
 import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Bell, Search, User, Play, Pause, Radio, Film, GraduationCap, Music, Moon, Tv, Compass } from "lucide-react";
@@ -58,8 +59,11 @@ export function ModernHome({ videos, onOpen }: { videos: ModernItem[]; onOpen: (
   const audio = useRef<HTMLAudioElement>(null);
   const [layout, setLayout] = useState<SectionCfg[]>(normalizeSections(null));
   const [links, setLinks] = useState<SpecialLink[]>([]);
+  const [custom, setCustom] = useState<CustomSection[]>([]);
   useEffect(() => {
-    loadSetting("home_sections").then((v) => setLayout(normalizeSections(v)));
+    Promise.all([loadSetting("home_sections"), loadSetting("custom_sections")]).then(([v, c]) => {
+      const cs = sanitizeCustom(c); setCustom(cs); setLayout(normalizeSections(v, cs.map(customKey)));
+    });
     loadSetting<SpecialLink[]>("special_links").then((v) => Array.isArray(v) && setLinks(v));
   }, []);
   const specials = links.filter((l) => isLinkActive(l));
@@ -258,7 +262,7 @@ export function ModernHome({ videos, onOpen }: { videos: ModernItem[]; onOpen: (
         </div>
       </section>
 
-      {displayOrder(layout).map((c) => sectionEls[c.id] ? <div key={c.id}>{sectionEls[c.id]}</div> : null)}
+      {displayOrder(layout).map((c) => { const cs = custom.find((x) => customKey(x) === c.id); return cs ? <div key={c.id}><CustomSectionView s={cs} go={go} /></div> : null; }).filter(Boolean).length >= 0 && displayOrder(layout).map((c) => { const cs = custom.find((x) => customKey(x) === c.id); if (cs) return <div key={c.id}><CustomSectionView s={cs} go={go} /></div>; return sectionEls[c.id] ? <div key={c.id}>{sectionEls[c.id]}</div> : null; })}
 
       <footer className="mt-10 px-4 text-center text-xs text-muted-foreground">
         <p className="font-semibold text-foreground">SONI TV – Your Culture, Your Stories.</p>
