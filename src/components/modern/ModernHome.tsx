@@ -262,7 +262,7 @@ export function ModernHome({ videos, onOpen }: { videos: ModernItem[]; onOpen: (
         </div>
       </section>
 
-      {displayOrder(layout).map((c) => { const cs = custom.find((x) => customKey(x) === c.id); return cs ? <div key={c.id}><CustomSectionView s={cs} go={go} /></div> : null; }).filter(Boolean).length >= 0 && displayOrder(layout).map((c) => { const cs = custom.find((x) => customKey(x) === c.id); if (cs) return <div key={c.id}><CustomSectionView s={cs} go={go} /></div>; return sectionEls[c.id] ? <div key={c.id}>{sectionEls[c.id]}</div> : null; })}
+      {displayOrder(layout).map((c) => { const cs = custom.find((x) => customKey(x) === c.id); if (cs) return <div key={c.id}><CustomSectionView s={cs} go={go} /></div>; return sectionEls[c.id] ? <div key={c.id}>{sectionEls[c.id]}</div> : null; })}
 
       <footer className="mt-10 px-4 text-center text-xs text-muted-foreground">
         <p className="font-semibold text-foreground">SONI TV – Your Culture, Your Stories.</p>

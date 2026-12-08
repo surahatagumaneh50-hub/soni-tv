@@ -4,7 +4,7 @@ import { streamResponse, GatewayError } from "npm:@lovable.dev/ai-gateway@0.1.21
 import type {} from "../_shared/ai-gateway/models.d.ts";
 import { z } from "npm:zod@3";
 
-const Body = z.object({ idea: z.string().min(3).max(1000) });
+const Body = z.object({ idea: z.string().min(3).max(1000), mode: z.enum(["promo", "section"]).optional(), type: z.enum(["shop", "apps", "announcements", "ads", "links"]).optional() });
 const json = (d: unknown, status = 200) => new Response(JSON.stringify(d), { status, headers: { ...corsHeaders, "Content-Type": "application/json" } });
 
 Deno.serve(async (req) => {
@@ -20,11 +20,18 @@ Deno.serve(async (req) => {
     const parsed = Body.safeParse(await req.json());
     if (!parsed.success) return json({ error: "Please describe your idea (3–1000 characters)." }, 400);
 
+    const isSection = parsed.data.mode === "section";
+    const sectionSchema = { type: "object", additionalProperties: false, required: ["title", "subtitle", "items"], properties: {
+      title: { type: "string", description: "max 40 characters" }, subtitle: { type: "string", description: "max 80 characters" },
+      items: { type: "array", description: "3 to 6 items", items: { type: "object", additionalProperties: false, required: ["title", "text", "button_label", "price"], properties: {
+        title: { type: "string" }, text: { type: "string", description: "max 100 characters" }, button_label: { type: "string", description: "max 16 characters" }, price: { type: "string", description: "only for shop, else empty" } } } } } };
     const stream = await streamResponse({
       model: "openai/gpt-6-astra",
-      instructions: "You write short promotional cards for SONI TV, a Soninke streaming app. Reply in the same language as the admin's idea.",
+      instructions: isSection
+        ? `You draft home page sections of type "${parsed.data.type ?? "shop"}" for SONI TV, a Soninke streaming app. Never invent real prices unless the admin gave them; leave price empty otherwise. Reply in the admin's language.`
+        : "You write short promotional cards for SONI TV, a Soninke streaming app. Reply in the same language as the admin's idea.",
       input: parsed.data.idea,
-      text: { format: { type: "json_schema", name: "promo", strict: true, schema: {
+      text: isSection ? { format: { type: "json_schema", name: "section", strict: true, schema: sectionSchema } } : { format: { type: "json_schema", name: "promo", strict: true, schema: {
         type: "object", additionalProperties: false, required: ["title", "text", "button_label"],
         properties: {
           title: { type: "string", description: "max 40 characters" },

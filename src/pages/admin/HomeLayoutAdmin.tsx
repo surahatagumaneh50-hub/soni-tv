@@ -9,9 +9,9 @@ import { ImageField } from "@/components/admin/soni/ImageField";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "@/hooks/use-toast";
 import { cn } from "@/lib/utils";
-import { HOME_SECTIONS, normalizeSections, loadSetting, saveSetting, isLinkActive, type SectionCfg, type SpecialLink } from "@/lib/homeLayout";
+import { CustomSectionsEditor } from "@/components/admin/CustomSectionsEditor";
+import { HOME_SECTIONS, normalizeSections, sanitizeCustom, customKey, type CustomSection, loadSetting, saveSetting, isLinkActive, type SectionCfg, type SpecialLink } from "@/lib/homeLayout";
 
-const label = (id: string) => HOME_SECTIONS.find((s) => s.id === id)?.label ?? id;
 const toLocal = (iso: string) => (iso ? new Date(iso).toISOString().slice(0, 16) : "");
 
 export default function HomeLayoutAdmin() {
@@ -19,9 +19,17 @@ export default function HomeLayoutAdmin() {
   const [links, setLinks] = useState<SpecialLink[]>([]);
   const [idea, setIdea] = useState("");
   const [busy, setBusy] = useState(false);
+  const [custom, setCustom] = useState<CustomSection[]>([]);
+  const label = (id: string) => HOME_SECTIONS.find((s) => s.id === id)?.label ?? (custom.find((c) => customKey(c) === id)?.title || "Custom section") + " (custom)";
+  const changeCustom = (next: CustomSection[]) => { setCustom(next); setCfg((c) => normalizeSections(c, next.map(customKey))); };
+  const saveCustom = async () => {
+    const r1 = await saveSetting("custom_sections", custom); const r2 = await saveSetting("home_sections", cfg);
+    const error = r1.error || r2.error;
+    toast(error ? { title: "Save failed", description: error.message, variant: "destructive" } : { title: "Sections saved" });
+  };
 
   useEffect(() => {
-    loadSetting("home_sections").then((v) => setCfg(normalizeSections(v)));
+    Promise.all([loadSetting("home_sections"), loadSetting("custom_sections")]).then(([v, c]) => { const cs = sanitizeCustom(c); setCustom(cs); setCfg(normalizeSections(v, cs.map(customKey))); });
     loadSetting<SpecialLink[]>("special_links").then((v) => setLinks(Array.isArray(v) ? v : []));
   }, []);
 
@@ -66,6 +74,13 @@ export default function HomeLayoutAdmin() {
             ))}
           </div>
           <Button className="mt-4" onClick={saveLayout}><Save className="mr-2 h-4 w-4" />Save layout</Button>
+        </section>
+
+        <section>
+          <h2 className="text-xl font-bold">Section templates</h2>
+          <p className="text-sm text-muted-foreground">Add shop, apps, announcements, sponsored ads or quick links to the home page. New sections also appear in the order list above.</p>
+          <div className="mt-4"><CustomSectionsEditor sections={custom} onChange={changeCustom} /></div>
+          <Button className="mt-4" onClick={saveCustom}><Save className="mr-2 h-4 w-4" />Save sections</Button>
         </section>
 
         <section>
